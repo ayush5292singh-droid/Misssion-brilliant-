@@ -1,6 +1,6 @@
 // ======================================================
 // PROJECT BRILLIANT
-// PART 2 — 1000+ QUESTION KNOWLEDGE ENGINE
+// PART 3 — HUMAN-STYLE QUESTION UNDERSTANDING
 // ======================================================
 
 
@@ -20,21 +20,16 @@ const statusText = document.getElementById("status");
 
 
 // ======================================================
-// CURRENT MODE
+// SETTINGS
 // ======================================================
 
 let currentMode = "question";
-
-
-// ======================================================
-// CONVERSATION MEMORY
-// ======================================================
 
 let conversation = [];
 
 
 // ======================================================
-// QUESTION MODE
+// MODE SWITCHING
 // ======================================================
 
 questionMode.addEventListener("click", function () {
@@ -49,10 +44,6 @@ questionMode.addEventListener("click", function () {
 
 });
 
-
-// ======================================================
-// REPEAT MODE
-// ======================================================
 
 repeatMode.addEventListener("click", function () {
 
@@ -82,7 +73,6 @@ function sendMessage() {
 
     addUserMessage(text);
 
-
     input.value = "";
 
 
@@ -101,17 +91,11 @@ function sendMessage() {
         let answer;
 
 
-        // REPEAT MODE
-
         if (currentMode === "repeat") {
 
             answer = text;
 
-        }
-
-        // QUESTION MODE
-
-        else {
+        } else {
 
             answer = brilliantAnswer(text);
 
@@ -165,14 +149,14 @@ input.addEventListener(
 
 
 // ======================================================
-// NORMALIZE TEXT
+// TEXT CLEANING
 // ======================================================
 
 function normalize(text) {
 
     return text
         .toLowerCase()
-        .replace(/[?!.,]/g, "")
+        .replace(/[?!.,;:'"]/g, "")
         .replace(/\s+/g, " ")
         .trim();
 
@@ -180,7 +164,7 @@ function normalize(text) {
 
 
 // ======================================================
-// KEYWORD MATCHER
+// WORD MATCHING
 // ======================================================
 
 function hasAny(text, words) {
@@ -195,808 +179,763 @@ function hasAny(text, words) {
 
 
 // ======================================================
-// PROJECT BRILLIANT KNOWLEDGE ENGINE
+// EXACT / CLOSE INTENT DETECTION
 // ======================================================
 
-function brilliantAnswer(message) {
+function detectIntent(text) {
 
-    const text = normalize(message);
+    const t = normalize(text);
 
 
-    // --------------------------------------------------
-    // GREETINGS
-    // --------------------------------------------------
+    // GREETING
 
     if (
-        hasAny(text, [
+        hasAny(t, [
             "hello",
             "hi",
             "hey",
             "hii",
+            "helo",
             "good morning",
             "good afternoon",
             "good evening"
         ])
     ) {
-
-        return randomAnswer([
-            "Hey! 👋 I'm Brilliant. What would you like to talk about?",
-            "Hello! 🤖 I'm ready to help.",
-            "Hi! 😊 What's on your mind?",
-            "Hey there! Let's learn something interesting."
-        ]);
-
+        return "greeting";
     }
 
 
-    // --------------------------------------------------
     // NAME
-    // --------------------------------------------------
 
     if (
-        hasAny(text, [
+        hasAny(t, [
             "your name",
             "who are you",
-            "what are you"
+            "what are you called",
+            "tell me your name"
         ])
     ) {
-
-        return (
-            "I'm Brilliant 🤖 — an interactive AI " +
-            "assistant created to understand questions, " +
-            "chat with people and help them learn."
-        );
-
+        return "name";
     }
 
 
-    // --------------------------------------------------
-    // CREATOR
-    // --------------------------------------------------
-
-    if (
-        hasAny(text, [
-            "who made you",
-            "who created you",
-            "who built you"
-        ])
-    ) {
-
-        return (
-            "I'm part of Project Brilliant. 🧠 " +
-            "My knowledge and features are being built " +
-            "step-by-step."
-        );
-
-    }
-
-
-    // --------------------------------------------------
     // HOW ARE YOU
-    // --------------------------------------------------
 
     if (
-        hasAny(text, [
+        hasAny(t, [
             "how are you",
             "how r u",
-            "how are u"
+            "how are u",
+            "you okay",
+            "are you okay"
         ])
     ) {
-
-        return randomAnswer([
-            "I'm doing great! ⚡ Ready for your next question.",
-            "I'm excellent! 🤖 My circuits are ready.",
-            "I'm doing well. What can I help you with?"
-        ]);
-
+        return "how_are_you";
     }
 
 
-    // --------------------------------------------------
-    // THANK YOU
-    // --------------------------------------------------
+    // THANKS
 
     if (
-        hasAny(text, [
+        hasAny(t, [
             "thank you",
             "thanks",
-            "thx"
+            "thx",
+            "thank u"
         ])
     ) {
-
-        return randomAnswer([
-            "You're welcome! 😊",
-            "Anytime! 🤝",
-            "Glad I could help! ⭐"
-        ]);
-
+        return "thanks";
     }
 
 
-    // --------------------------------------------------
-    // BYE
-    // --------------------------------------------------
+    // GOODBYE
 
     if (
-        text === "bye" ||
-        text === "goodbye" ||
-        text.includes("see you")
-    ) {
-
-        return "Goodbye! 👋 Come back whenever you want to chat.";
-
-    }
-
-
-    // ==================================================
-    // GENERAL KNOWLEDGE
-    // ==================================================
-
-
-    // EARTH
-
-    if (
-        hasAny(text, [
-            "what is earth",
-            "planet earth",
-            "earth"
-        ])
-        &&
-        !hasAny(text, [
-            "earthquake",
-            "earth day"
+        hasAny(t, [
+            "bye",
+            "goodbye",
+            "see you",
+            "see ya"
         ])
     ) {
-
-        return (
-            "Earth is the third planet from the Sun. 🌍 " +
-            "It is currently the only known planet to support life."
-        );
-
-    }
-
-
-    // SUN
-
-    if (
-        hasAny(text, [
-            "what is the sun",
-            "sun made of",
-            "what is sun"
-        ])
-    ) {
-
-        return (
-            "The Sun is a star at the center of our solar system. ☀️ " +
-            "It is mainly made of hydrogen and helium."
-        );
-
-    }
-
-
-    // MOON
-
-    if (
-        hasAny(text, [
-            "what is the moon",
-            "moon"
-        ])
-        &&
-        !text.includes("moonlight")
-    ) {
-
-        return (
-            "The Moon is Earth's natural satellite. 🌙 " +
-            "It orbits Earth and reflects sunlight."
-        );
-
-    }
-
-
-    // SOLAR SYSTEM
-
-    if (
-        hasAny(text, [
-            "solar system",
-            "planets are there",
-            "how many planets"
-        ])
-    ) {
-
-        return (
-            "Our solar system has eight recognized planets: " +
-            "Mercury, Venus, Earth, Mars, Jupiter, Saturn, " +
-            "Uranus and Neptune. 🪐"
-        );
-
+        return "goodbye";
     }
 
 
     // GRAVITY
 
     if (
-        hasAny(text, [
-            "what is gravity",
-            "explain gravity",
+        hasAny(t, [
+            "gravity",
+            "things fall",
+            "objects fall",
+            "why do things fall",
             "why things fall",
-            "why do things fall"
+            "why does everything fall",
+            "force pulling things down"
         ])
     ) {
-
-        return (
-            "Gravity is a force of attraction between objects " +
-            "that have mass. 🌍 It is why objects fall toward " +
-            "Earth and why planets stay in orbit."
-        );
-
+        return "gravity";
     }
 
 
-    // LIGHT
+    // EARTH
 
     if (
-        hasAny(text, [
-            "speed of light",
-            "how fast is light"
-        ])
-    ) {
-
-        return (
-            "Light travels through empty space at about " +
-            "300,000 kilometres per second. 💡"
-        );
-
-    }
-
-
-    // WATER
-
-    if (
-        hasAny(text, [
-            "what is water",
-            "water formula",
-            "chemical formula of water"
-        ])
-    ) {
-
-        return (
-            "Water is a compound made from hydrogen and oxygen. 💧 " +
-            "Its chemical formula is H₂O."
-        );
-
-    }
-
-
-    // OXYGEN
-
-    if (
-        hasAny(text, [
-            "what is oxygen",
-            "oxygen"
+        hasAny(t, [
+            "planet earth",
+            "our planet",
+            "tell me about earth",
+            "what is earth",
+            "earth"
         ])
         &&
-        !text.includes("oxygen level")
+        !hasAny(t, [
+            "earthquake",
+            "earth day"
+        ])
     ) {
-
-        return (
-            "Oxygen is a chemical element with the symbol O. " +
-            "It is essential for human respiration and many " +
-            "other biological processes."
-        );
-
+        return "earth";
     }
 
 
-    // CARBON DIOXIDE
+    // SUN
 
     if (
-        hasAny(text, [
-            "what is carbon dioxide",
-            "co2",
-            "carbon dioxide"
+        hasAny(t, [
+            "the sun",
+            "what is sun",
+            "what is the sun",
+            "tell me about sun",
+            "sun made of"
         ])
     ) {
+        return "sun";
+    }
 
-        return (
-            "Carbon dioxide, or CO₂, is a gas made from carbon " +
-            "and oxygen. Plants use it during photosynthesis."
-        );
 
+    // MOON
+
+    if (
+        hasAny(t, [
+            "the moon",
+            "what is moon",
+            "what is the moon",
+            "tell me about moon"
+        ])
+    ) {
+        return "moon";
+    }
+
+
+    // SOLAR SYSTEM
+
+    if (
+        hasAny(t, [
+            "solar system",
+            "our planets",
+            "planets in our system",
+            "how many planets"
+        ])
+    ) {
+        return "solar_system";
     }
 
 
     // PHOTOSYNTHESIS
 
     if (
-        hasAny(text, [
-            "what is photosynthesis",
-            "explain photosynthesis"
+        hasAny(t, [
+            "photosynthesis",
+            "how plants make food",
+            "how plants make their food",
+            "plants make food"
         ])
     ) {
-
-        return (
-            "Photosynthesis is the process by which green plants " +
-            "use light energy, water and carbon dioxide to make " +
-            "food and release oxygen. 🌱"
-        );
-
-    }
-
-
-    // CELL
-
-    if (
-        hasAny(text, [
-            "what is a cell",
-            "what is cell",
-            "cell in biology"
-        ])
-    ) {
-
-        return (
-            "A cell is the basic structural and functional unit " +
-            "of living organisms. 🔬"
-        );
-
+        return "photosynthesis";
     }
 
 
     // DNA
 
     if (
-        hasAny(text, [
-            "what is dna",
-            "dna"
+        hasAny(t, [
+            "dna",
+            "genetic information",
+            "genetic material"
         ])
     ) {
-
-        return (
-            "DNA is a molecule that stores genetic information " +
-            "in living organisms. 🧬"
-        );
-
+        return "dna";
     }
 
 
-    // HUMAN BODY
+    // CELL
 
     if (
-        hasAny(text, [
-            "how many bones",
-            "bones in human body"
+        hasAny(t, [
+            "what is a cell",
+            "what are cells",
+            "cell in biology",
+            "basic unit of life",
+            "basic unit of living"
         ])
     ) {
-
-        return (
-            "A typical adult human skeleton has 206 bones. 🦴"
-        );
-
+        return "cell";
     }
 
 
     // HEART
 
     if (
-        hasAny(text, [
-            "what does the heart do",
+        hasAny(t, [
+            "heart function",
             "function of heart",
-            "what is heart"
+            "what does heart do",
+            "what does the heart do",
+            "heart pump"
         ])
     ) {
-
-        return (
-            "The heart is a muscular organ that pumps blood " +
-            "around the body. ❤️"
-        );
-
+        return "heart";
     }
 
 
     // BRAIN
 
     if (
-        hasAny(text, [
-            "what does the brain do",
+        hasAny(t, [
+            "brain function",
             "function of brain",
-            "what is brain"
+            "what does brain do",
+            "what does the brain do",
+            "brain controls"
         ])
     ) {
-
-        return (
-            "The brain is the main control organ of the nervous " +
-            "system. It helps control movement, senses, thinking, " +
-            "memory and many automatic body functions. 🧠"
-        );
-
+        return "brain";
     }
 
 
-    // ==================================================
-    // PHYSICS
-    // ==================================================
-
+    // WATER
 
     if (
-        hasAny(text, [
-            "what is force",
-            "define force"
+        hasAny(t, [
+            "water formula",
+            "formula of water",
+            "what is water made of",
+            "water made from",
+            "h2o"
         ])
     ) {
-
-        return (
-            "Force is a push or pull that can change an object's " +
-            "motion or shape."
-        );
-
+        return "water";
     }
 
 
-    if (
-        hasAny(text, [
-            "what is energy",
-            "define energy"
-        ])
-    ) {
-
-        return (
-            "Energy is the ability to do work or cause change. ⚡"
-        );
-
-    }
-
+    // ATOM
 
     if (
-        hasAny(text, [
-            "what is friction",
-            "friction"
-        ])
-    ) {
-
-        return (
-            "Friction is a force that opposes relative motion " +
-            "between surfaces in contact."
-        );
-
-    }
-
-
-    if (
-        hasAny(text, [
-            "what is pressure",
-            "define pressure"
-        ])
-    ) {
-
-        return (
-            "Pressure describes how much force acts over a given " +
-            "area. In simple terms, pressure = force ÷ area."
-        );
-
-    }
-
-
-    // ==================================================
-    // CHEMISTRY
-    // ==================================================
-
-
-    if (
-        hasAny(text, [
+        hasAny(t, [
+            "atom",
             "what is an atom",
-            "define atom"
+            "what are atoms",
+            "smallest unit of element"
         ])
     ) {
-
-        return (
-            "An atom is the basic unit of an element. It contains " +
-            "a nucleus with protons and neutrons, surrounded by electrons."
-        );
-
+        return "atom";
     }
 
 
+    // ELEMENT
+
     if (
-        hasAny(text, [
+        hasAny(t, [
             "what is an element",
-            "define element"
+            "define element",
+            "chemical element"
         ])
     ) {
-
-        return (
-            "A chemical element is a pure substance whose atoms " +
-            "have the same number of protons."
-        );
-
+        return "element";
     }
 
 
+    // COMPOUND
+
     if (
-        hasAny(text, [
+        hasAny(t, [
             "what is a compound",
-            "define compound"
+            "define compound",
+            "chemical compound"
         ])
     ) {
-
-        return (
-            "A compound is a substance formed when atoms of two " +
-            "or more different elements chemically combine."
-        );
-
+        return "compound";
     }
 
 
-    if (
-        hasAny(text, [
-            "what is a mixture",
-            "define mixture"
-        ])
-    ) {
-
-        return (
-            "A mixture contains two or more substances that are " +
-            "physically combined rather than chemically bonded."
-        );
-
-    }
-
-
-    // ==================================================
-    // MATHEMATICS
-    // ==================================================
-
+    // AI
 
     if (
-        hasAny(text, [
-            "what is pi",
-            "value of pi"
-        ])
-    ) {
-
-        return (
-            "π (pi) is the ratio of a circle's circumference " +
-            "to its diameter. Its approximate value is 3.14159."
-        );
-
-    }
-
-
-    if (
-        hasAny(text, [
-            "what is prime number",
-            "define prime number"
-        ])
-    ) {
-
-        return (
-            "A prime number is a whole number greater than 1 " +
-            "that has exactly two positive factors: 1 and itself."
-        );
-
-    }
-
-
-    if (
-        hasAny(text, [
-            "what is fraction",
-            "define fraction"
-        ])
-    ) {
-
-        return (
-            "A fraction represents a part of a whole and is " +
-            "usually written using a numerator and denominator."
-        );
-
-    }
-
-
-    if (
-        hasAny(text, [
-            "what is percentage",
-            "define percentage"
-        ])
-    ) {
-
-        return (
-            "A percentage is a way of expressing a number as " +
-            "a fraction of 100. The symbol is %."
-        );
-
-    }
-
-
-    // ==================================================
-    // TECHNOLOGY
-    // ==================================================
-
-
-    if (
-        hasAny(text, [
+        hasAny(t, [
             "what is ai",
             "what is artificial intelligence",
-            "artificial intelligence"
+            "artificial intelligence",
+            "how does ai work"
         ])
     ) {
-
-        return (
-            "Artificial intelligence, or AI, is technology that " +
-            "allows computers to perform tasks that normally " +
-            "require human-like intelligence."
-        );
-
+        return "ai";
     }
 
 
-    if (
-        hasAny(text, [
-            "what is internet",
-            "how does internet work"
-        ])
-    ) {
-
-        return (
-            "The Internet is a global network of connected " +
-            "computers and devices that communicate using " +
-            "standard networking protocols."
-        );
-
-    }
-
+    // HTML
 
     if (
-        hasAny(text, [
-            "what is website",
-            "what is a website"
-        ])
-    ) {
-
-        return (
-            "A website is a collection of related web pages and " +
-            "resources that can be accessed through the Internet."
-        );
-
-    }
-
-
-    if (
-        hasAny(text, [
+        hasAny(t, [
             "what is html",
-            "html"
+            "html meaning",
+            "what does html stand for"
         ])
     ) {
-
-        return (
-            "HTML stands for HyperText Markup Language. It is " +
-            "used to structure content on web pages."
-        );
-
+        return "html";
     }
 
 
+    // CSS
+
     if (
-        hasAny(text, [
+        hasAny(t, [
             "what is css",
-            "css"
+            "css meaning",
+            "what does css stand for"
         ])
     ) {
-
-        return (
-            "CSS stands for Cascading Style Sheets. It controls " +
-            "the appearance and layout of web pages."
-        );
-
+        return "css";
     }
 
 
+    // JAVASCRIPT
+
     if (
-        hasAny(text, [
+        hasAny(t, [
             "what is javascript",
-            "javascript"
+            "what is js",
+            "javascript meaning"
         ])
     ) {
-
-        return (
-            "JavaScript is a programming language commonly used " +
-            "to make websites interactive and dynamic."
-        );
-
+        return "javascript";
     }
 
 
-    // ==================================================
-    // WORLD
-    // ==================================================
-
+    // CAPITAL OF INDIA
 
     if (
-        hasAny(text, [
+        hasAny(t, [
             "capital of india",
-            "capital city of india"
+            "capital city of india",
+            "india capital",
+            "what city is the capital of india"
         ])
     ) {
-
-        return "The capital of India is New Delhi. 🇮🇳";
-
+        return "india_capital";
     }
 
 
-    if (
-        hasAny(text, [
-            "largest ocean",
-            "biggest ocean"
-        ])
-    ) {
-
-        return (
-            "The Pacific Ocean is the largest ocean on Earth. 🌊"
-        );
-
-    }
-
+    // JOKE
 
     if (
-        hasAny(text, [
-            "largest continent",
-            "biggest continent"
-        ])
-    ) {
-
-        return (
-            "Asia is the largest continent by both area and population."
-        );
-
-    }
-
-
-    // ==================================================
-    // FUN
-    // ==================================================
-
-
-    if (
-        hasAny(text, [
-            "tell me a fact",
-            "random fact",
-            "fun fact"
-        ])
-    ) {
-
-        return randomAnswer([
-            "Octopuses have three hearts. 🐙",
-            "A day on Venus is longer than a Venusian year. 🪐",
-            "Honey can remain edible for a very long time when stored properly. 🍯",
-            "Lightning can heat the surrounding air to extremely high temperatures. ⚡"
-        ]);
-
-    }
-
-
-    if (
-        hasAny(text, [
+        hasAny(t, [
             "tell me a joke",
+            "give me a joke",
+            "make me laugh",
             "joke"
         ])
     ) {
-
-        return randomAnswer([
-            "Why did the computer go to the doctor? Because it had a virus! 😂",
-            "Why was the math book sad? Because it had too many problems! 😄",
-            "What do computers eat? Microchips! 🤖"
-        ]);
-
+        return "joke";
     }
 
 
-    // ==================================================
-    // UNKNOWN
-    // ==================================================
+    // FACT
 
-    return (
-        "I understand what you're asking, but I don't have " +
-        "that knowledge stored yet. 🧠\n\n" +
-        "Don't worry — Project Brilliant's knowledge engine " +
-        "will keep expanding toward 1000+ questions."
-    );
+    if (
+        hasAny(t, [
+            "random fact",
+            "fun fact",
+            "tell me a fact",
+            "interesting fact"
+        ])
+    ) {
+        return "fact";
+    }
+
+
+    return "unknown";
+
+}
+
+
+// ======================================================
+// ANSWER ENGINE
+// ======================================================
+
+function brilliantAnswer(message) {
+
+    const text = normalize(message);
+
+    const intent = detectIntent(text);
+
+
+    switch (intent) {
+
+
+        // ----------------------------------------------
+        // GREETING
+        // ----------------------------------------------
+
+        case "greeting":
+
+            return randomAnswer([
+                "Hey! 👋 I'm Brilliant. What's on your mind?",
+                "Hello! 🤖 Nice to see you. What would you like to ask?",
+                "Hi! 😊 I'm ready to chat with you.",
+                "Hey there! Let's learn something interesting."
+            ]);
+
+
+        // ----------------------------------------------
+        // NAME
+        // ----------------------------------------------
+
+        case "name":
+
+            return (
+                "I'm Brilliant 🤖 — the AI inside " +
+                "Project Brilliant."
+            );
+
+
+        // ----------------------------------------------
+        // HOW ARE YOU
+        // ----------------------------------------------
+
+        case "how_are_you":
+
+            return randomAnswer([
+                "I'm doing great! ⚡ Ready for your next question.",
+                "I'm excellent! 🤖 Thanks for asking.",
+                "I'm doing well! What can I help you with?"
+            ]);
+
+
+        // ----------------------------------------------
+        // THANKS
+        // ----------------------------------------------
+
+        case "thanks":
+
+            return randomAnswer([
+                "You're welcome! 😊",
+                "Anytime! 🤝",
+                "Glad I could help! ⭐"
+            ]);
+
+
+        // ----------------------------------------------
+        // GOODBYE
+        // ----------------------------------------------
+
+        case "goodbye":
+
+            return (
+                "Goodbye! 👋 I'll be here whenever " +
+                "you want to chat."
+            );
+
+
+        // ----------------------------------------------
+        // GRAVITY
+        // ----------------------------------------------
+
+        case "gravity":
+
+            return (
+                "Gravity is the attraction between objects " +
+                "that have mass. 🌍\n\n" +
+                "On Earth, gravity pulls objects toward the " +
+                "ground. That's why when you drop something, " +
+                "it falls downward."
+            );
+
+
+        // ----------------------------------------------
+        // EARTH
+        // ----------------------------------------------
+
+        case "earth":
+
+            return (
+                "Earth is the third planet from the Sun. 🌍 " +
+                "It has liquid water on its surface and is the " +
+                "only planet currently known to support life."
+            );
+
+
+        // ----------------------------------------------
+        // SUN
+        // ----------------------------------------------
+
+        case "sun":
+
+            return (
+                "The Sun is a star at the center of our solar " +
+                "system. ☀️ It provides most of the energy that " +
+                "drives Earth's climate and supports life."
+            );
+
+
+        // ----------------------------------------------
+        // MOON
+        // ----------------------------------------------
+
+        case "moon":
+
+            return (
+                "The Moon is Earth's natural satellite. 🌙 " +
+                "It orbits Earth and shines because it reflects " +
+                "light from the Sun."
+            );
+
+
+        // ----------------------------------------------
+        // SOLAR SYSTEM
+        // ----------------------------------------------
+
+        case "solar_system":
+
+            return (
+                "Our solar system has eight recognized planets: " +
+                "Mercury, Venus, Earth, Mars, Jupiter, Saturn, " +
+                "Uranus and Neptune. 🪐"
+            );
+
+
+        // ----------------------------------------------
+        // PHOTOSYNTHESIS
+        // ----------------------------------------------
+
+        case "photosynthesis":
+
+            return (
+                "Photosynthesis is the process plants use to " +
+                "make food. 🌱 They use light energy, water and " +
+                "carbon dioxide to produce sugars and release oxygen."
+            );
+
+
+        // ----------------------------------------------
+        // DNA
+        // ----------------------------------------------
+
+        case "dna":
+
+            return (
+                "DNA is a molecule that stores genetic information " +
+                "in living organisms. 🧬"
+            );
+
+
+        // ----------------------------------------------
+        // CELL
+        // ----------------------------------------------
+
+        case "cell":
+
+            return (
+                "A cell is the basic structural and functional " +
+                "unit of living organisms. 🔬"
+            );
+
+
+        // ----------------------------------------------
+        // HEART
+        // ----------------------------------------------
+
+        case "heart":
+
+            return (
+                "The heart is a muscular organ that pumps blood " +
+                "throughout the body. ❤️"
+            );
+
+
+        // ----------------------------------------------
+        // BRAIN
+        // ----------------------------------------------
+
+        case "brain":
+
+            return (
+                "The brain is the main control center of the " +
+                "nervous system. 🧠 It helps with thinking, " +
+                "memory, movement and many body functions."
+            );
+
+
+        // ----------------------------------------------
+        // WATER
+        // ----------------------------------------------
+
+        case "water":
+
+            return (
+                "Water is made from hydrogen and oxygen. 💧 " +
+                "Its chemical formula is H₂O."
+            );
+
+
+        // ----------------------------------------------
+        // ATOM
+        // ----------------------------------------------
+
+        case "atom":
+
+            return (
+                "An atom is the basic unit of a chemical element. " +
+                "It contains a nucleus made of protons and usually " +
+                "neutrons, with electrons around the nucleus."
+            );
+
+
+        // ----------------------------------------------
+        // ELEMENT
+        // ----------------------------------------------
+
+        case "element":
+
+            return (
+                "A chemical element is a pure substance whose " +
+                "atoms have the same number of protons."
+            );
+
+
+        // ----------------------------------------------
+        // COMPOUND
+        // ----------------------------------------------
+
+        case "compound":
+
+            return (
+                "A compound is a substance formed when atoms of " +
+                "two or more different elements chemically combine."
+            );
+
+
+        // ----------------------------------------------
+        // AI
+        // ----------------------------------------------
+
+        case "ai":
+
+            return (
+                "Artificial intelligence, or AI, is technology " +
+                "that allows computers to perform tasks that " +
+                "can require human-like abilities such as " +
+                "recognition, reasoning and language processing."
+            );
+
+
+        // ----------------------------------------------
+        // HTML
+        // ----------------------------------------------
+
+        case "html":
+
+            return (
+                "HTML stands for HyperText Markup Language. " +
+                "It is used to structure content on web pages."
+            );
+
+
+        // ----------------------------------------------
+        // CSS
+        // ----------------------------------------------
+
+        case "css":
+
+            return (
+                "CSS stands for Cascading Style Sheets. " +
+                "It controls the appearance and layout of web pages."
+            );
+
+
+        // ----------------------------------------------
+        // JAVASCRIPT
+        // ----------------------------------------------
+
+        case "javascript":
+
+            return (
+                "JavaScript is a programming language commonly " +
+                "used to make websites interactive and dynamic."
+            );
+
+
+        // ----------------------------------------------
+        // INDIA
+        // ----------------------------------------------
+
+        case "india_capital":
+
+            return (
+                "The capital of India is New Delhi. 🇮🇳"
+            );
+
+
+        // ----------------------------------------------
+        // JOKE
+        // ----------------------------------------------
+
+        case "joke":
+
+            return randomAnswer([
+                "Why did the computer go to the doctor? " +
+                "Because it had a virus! 😂",
+
+                "Why was the math book sad? " +
+                "Because it had too many problems! 😄",
+
+                "What do computers eat? " +
+                "Microchips! 🤖"
+            ]);
+
+
+        // ----------------------------------------------
+        // FACT
+        // ----------------------------------------------
+
+        case "fact":
+
+            return randomAnswer([
+                "Octopuses have three hearts. 🐙",
+
+                "A day on Venus is longer than its year. 🪐",
+
+                "Lightning can heat the surrounding air " +
+                "to extremely high temperatures. ⚡",
+
+                "Jupiter is the largest planet in our solar system. 🪐"
+            ]);
+
+
+        // ----------------------------------------------
+        // UNKNOWN
+        // ----------------------------------------------
+
+        default:
+
+            return (
+                "I couldn't confidently identify that question yet. 🤔\n\n" +
+                "Try asking it another way. Project Brilliant " +
+                "will become much better at understanding natural " +
+                "human questions as we continue building it."
+            );
+
+    }
 
 }
 
@@ -1063,7 +1002,7 @@ function addAIMessage(text) {
         </div>
 
         <div class="bubble">
-            ${escapeHTML(text)}
+            ${escapeHTML(text).replace(/\n/g, "<br>")}
         </div>
     `;
 
@@ -1204,7 +1143,6 @@ if (recognition) {
     );
 
 }
-
 
 else {
 
