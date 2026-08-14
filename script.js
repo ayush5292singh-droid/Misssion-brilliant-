@@ -1,11 +1,7 @@
 // ======================================================
 // PROJECT BRILLIANT
 // PART 6 — SMART HUMAN CONVERSATION ENGINE
-// ======================================================
-
-
-// ======================================================
-// ELEMENTS
+// ROBOT EMOJI REMOVED
 // ======================================================
 
 const input = document.getElementById("userInput");
@@ -18,29 +14,13 @@ const repeatMode = document.getElementById("repeatMode");
 const micButton = document.getElementById("micButton");
 const statusText = document.getElementById("status");
 
-
-// ======================================================
-// GLOBAL STATE
-// ======================================================
-
 let currentMode = "question";
-
 let conversation = [];
-
 let lastUserMessage = "";
-
 let lastAIMessage = "";
-
 let lastTopic = "";
-
 let pendingQuestion = null;
-
 let responseHistory = [];
-
-
-// ======================================================
-// SETTINGS
-// ======================================================
 
 const MAX_MEMORY = 12;
 
@@ -56,8 +36,7 @@ questionMode.addEventListener("click", function () {
     questionMode.classList.add("active");
     repeatMode.classList.remove("active");
 
-    statusText.textContent =
-        "Question Mode 🧠";
+    statusText.textContent = "Question Mode";
 
 });
 
@@ -69,8 +48,7 @@ repeatMode.addEventListener("click", function () {
     repeatMode.classList.add("active");
     questionMode.classList.remove("active");
 
-    statusText.textContent =
-        "Repeat Mode 🔁";
+    statusText.textContent = "Repeat Mode";
 
 });
 
@@ -87,76 +65,49 @@ function sendMessage() {
         return;
     }
 
-
     addUserMessage(text);
-
 
     input.value = "";
 
-
     lastUserMessage = text;
-
 
     conversation.push({
         role: "user",
         message: text
     });
 
-
     trimMemory();
 
-
-    statusText.textContent =
-        "Brilliant is thinking...";
-
+    statusText.textContent = "Brilliant is thinking...";
 
     setTimeout(function () {
 
         let answer;
 
-
-        // -------------------------------
-        // REPEAT MODE
-        // -------------------------------
-
         if (currentMode === "repeat") {
 
             answer = text;
 
-        }
-
-        // -------------------------------
-        // QUESTION MODE
-        // -------------------------------
-
-        else {
+        } else {
 
             answer = brilliantAnswer(text);
 
         }
 
-
         addAIMessage(answer);
-
 
         conversation.push({
             role: "ai",
             message: answer
         });
 
-
         lastAIMessage = answer;
-
 
         trimMemory();
 
-
         rememberResponse(answer);
 
-
-        statusText.textContent =
-            "Brilliant is ready...";
-
+        statusText.textContent = "Brilliant is ready...";
 
         speak(answer);
 
@@ -184,9 +135,7 @@ input.addEventListener(
     function (event) {
 
         if (event.key === "Enter") {
-
             sendMessage();
-
         }
 
     }
@@ -224,7 +173,7 @@ function hasAny(text, words) {
 
 
 // ======================================================
-// MEMORY MANAGEMENT
+// MEMORY
 // ======================================================
 
 function trimMemory() {
@@ -249,7 +198,6 @@ function rememberResponse(answer) {
 
     responseHistory.push(answer);
 
-
     if (responseHistory.length > 10) {
 
         responseHistory.shift();
@@ -272,18 +220,15 @@ function randomAnswer(answers) {
 
         });
 
-
     const pool =
         unused.length > 0
             ? unused
             : answers;
 
-
     const index =
         Math.floor(
             Math.random() * pool.length
         );
-
 
     return pool[index];
 
@@ -291,14 +236,10 @@ function randomAnswer(answers) {
 
 
 // ======================================================
-// DATABASE
+// KNOWLEDGE DATABASE
 // ======================================================
 
 const knowledge = [
-
-    // -------------------------------
-    // SPACE
-    // -------------------------------
 
     {
         topic: "sun",
@@ -310,7 +251,7 @@ const knowledge = [
         ],
 
         answer:
-            "The Sun is the star at the center of our solar system. ☀️ It provides energy that makes life on Earth possible."
+            "The Sun is the star at the center of our solar system. It provides energy that makes life on Earth possible."
     },
 
     {
@@ -323,7 +264,7 @@ const knowledge = [
         ],
 
         answer:
-            "The Moon is Earth's natural satellite. 🌙 It orbits Earth and reflects sunlight."
+            "The Moon is Earth's natural satellite. It orbits Earth and reflects sunlight."
     },
 
     {
@@ -337,7 +278,7 @@ const knowledge = [
         ],
 
         answer:
-            "Earth is the third planet from the Sun. 🌍 It has liquid water and is currently the only known planet with life."
+            "Earth is the third planet from the Sun. It has liquid water and is currently the only known planet with life."
     },
 
     {
@@ -350,7 +291,7 @@ const knowledge = [
         ],
 
         answer:
-            "Mars is the fourth planet from the Sun. 🔴 It is often called the Red Planet because of its reddish appearance."
+            "Mars is the fourth planet from the Sun. It is often called the Red Planet because of its reddish appearance."
     },
 
     {
@@ -363,7 +304,7 @@ const knowledge = [
         ],
 
         answer:
-            "Jupiter is the largest planet in our solar system. 🪐 It is a gas giant."
+            "Jupiter is the largest planet in our solar system. It is a gas giant."
     },
 
     {
@@ -376,7 +317,7 @@ const knowledge = [
         ],
 
         answer:
-            "Saturn is a gas giant famous for its extensive ring system. 🪐"
+            "Saturn is a gas giant famous for its extensive ring system."
     },
 
     {
@@ -425,13 +366,13 @@ const knowledge = [
         ],
 
         answer:
-            "The Milky Way is the galaxy containing our Solar System. 🌌"
+            "The Milky Way is the galaxy containing our Solar System."
     },
 
 
-    // -------------------------------
+    // ==================================================
     // PHYSICS
-    // -------------------------------
+    // ==================================================
 
     {
         topic: "gravity",
@@ -493,7 +434,7 @@ const knowledge = [
         ],
 
         answer:
-            "Speed tells us how quickly an object covers distance. Speed = distance ÷ time."
+            "Speed tells us how quickly an object covers distance. Speed equals distance divided by time."
     },
 
     {
@@ -545,9 +486,9 @@ const knowledge = [
     },
 
 
-    // -------------------------------
+    // ==================================================
     // CHEMISTRY
-    // -------------------------------
+    // ==================================================
 
     {
         topic: "atom",
@@ -611,7 +552,7 @@ const knowledge = [
         ],
 
         answer:
-            "Water is a compound made from hydrogen and oxygen. Its chemical formula is H₂O. 💧"
+            "Water is a compound made from hydrogen and oxygen. Its chemical formula is H₂O."
     },
 
     {
@@ -627,9 +568,9 @@ const knowledge = [
     },
 
 
-    // -------------------------------
+    // ==================================================
     // BIOLOGY
-    // -------------------------------
+    // ==================================================
 
     {
         topic: "cell",
@@ -641,7 +582,7 @@ const knowledge = [
         ],
 
         answer:
-            "A cell is the basic structural and functional unit of living organisms. 🔬"
+            "A cell is the basic structural and functional unit of living organisms."
     },
 
     {
@@ -654,7 +595,7 @@ const knowledge = [
         ],
 
         answer:
-            "DNA is a molecule that stores genetic information in living organisms. 🧬"
+            "DNA is a molecule that stores genetic information in living organisms."
     },
 
     {
@@ -667,7 +608,7 @@ const knowledge = [
         ],
 
         answer:
-            "Photosynthesis is the process by which green plants use light energy, water and carbon dioxide to make food and release oxygen. 🌱"
+            "Photosynthesis is the process by which green plants use light energy, water and carbon dioxide to make food and release oxygen."
     },
 
     {
@@ -680,7 +621,7 @@ const knowledge = [
         ],
 
         answer:
-            "The heart is a muscular organ that pumps blood throughout the body. ❤️"
+            "The heart is a muscular organ that pumps blood throughout the body."
     },
 
     {
@@ -736,9 +677,9 @@ const knowledge = [
     },
 
 
-    // -------------------------------
-    // MATHS
-    // -------------------------------
+    // ==================================================
+    // MATHEMATICS
+    // ==================================================
 
     {
         topic: "pi",
@@ -750,7 +691,7 @@ const knowledge = [
         ],
 
         answer:
-            "π (pi) is the ratio of a circle's circumference to its diameter. Its approximate value is 3.14159."
+            "π, or pi, is the ratio of a circle's circumference to its diameter. Its approximate value is 3.14159."
     },
 
     {
@@ -815,9 +756,9 @@ const knowledge = [
     },
 
 
-    // -------------------------------
+    // ==================================================
     // TECHNOLOGY
-    // -------------------------------
+    // ==================================================
 
     {
         topic: "ai",
@@ -909,7 +850,7 @@ const knowledge = [
 
 
 // ======================================================
-// CONVERSATION RESPONSES
+// HUMAN CONVERSATION
 // ======================================================
 
 const conversationPatterns = [
@@ -926,9 +867,9 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "Hey! 👋 What's on your mind?",
-            "Hello! 🤖 Ready to chat?",
-            "Hi! 😊 What would you like to talk about?"
+            "Hey! What's on your mind?",
+            "Hello! Ready to chat?",
+            "Hi! What would you like to talk about?"
         ]
     },
 
@@ -941,8 +882,8 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "I'm doing great! ⚡ Thanks for asking.",
-            "I'm doing well! 🤖 What should we talk about?",
+            "I'm doing great! Thanks for asking.",
+            "I'm doing well! What should we talk about?",
             "I'm ready to help! What are you thinking about?"
         ]
     },
@@ -956,9 +897,9 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "Boredom detected! 😎 Want a brain teaser, fact, joke or challenge?",
-            "Let's fix that! 🤖 Give me a random topic and I'll make it interesting.",
-            "How about a challenge? 🧠 Ask me something difficult."
+            "Boredom detected! Want a brain teaser, fact, joke or challenge?",
+            "Let's fix that! Give me a random topic and I'll make it interesting.",
+            "How about a challenge? Ask me something difficult."
         ]
     },
 
@@ -971,7 +912,7 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "No problem. 🧠 Tell me the exact part you're confused about.",
+            "No problem. Tell me the exact part you're confused about.",
             "Let's break it down into smaller pieces. What part is confusing?",
             "That's okay! Give me the question and I'll explain it simply."
         ]
@@ -985,8 +926,8 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "That's great! 😄 What's making you happy?",
-            "Awesome! ⭐ Tell me what happened."
+            "That's great! What's making you happy?",
+            "Awesome! Tell me what happened."
         ]
     },
 
@@ -998,8 +939,8 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "That's awesome! 🔥 What are you excited about?",
-            "I can feel the excitement! 😎 Tell me about it."
+            "That's awesome! What are you excited about?",
+            "I can feel the excitement! Tell me about it."
         ]
     },
 
@@ -1011,8 +952,8 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "You're welcome! 😊",
-            "Anytime! 🤝",
+            "You're welcome!",
+            "Anytime!",
             "Glad I could help!"
         ]
     },
@@ -1028,9 +969,9 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "Thanks! 🤖",
-            "I appreciate that! ⭐",
-            "Haha, thank you! 😄"
+            "Thanks!",
+            "I appreciate that!",
+            "Haha, thank you!"
         ]
     },
 
@@ -1043,9 +984,9 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "😂 Glad you're enjoying it!",
-            "Haha! 😄",
-            "Mission accomplished: laughter detected. 🤖"
+            "Glad you're enjoying it!",
+            "Haha!",
+            "Mission accomplished: laughter detected."
         ]
     }
 
@@ -1053,20 +994,17 @@ const conversationPatterns = [
 
 
 // ======================================================
-// KNOWLEDGE SEARCH
+// SEARCH KNOWLEDGE
 // ======================================================
 
 function searchKnowledge(text) {
 
     let bestMatch = null;
-
     let bestScore = 0;
-
 
     for (const item of knowledge) {
 
         let score = 0;
-
 
         for (const keyword of item.keywords) {
 
@@ -1078,17 +1016,14 @@ function searchKnowledge(text) {
 
         }
 
-
         if (score > bestScore) {
 
             bestScore = score;
-
             bestMatch = item;
 
         }
 
     }
-
 
     if (bestMatch) {
 
@@ -1098,14 +1033,13 @@ function searchKnowledge(text) {
 
     }
 
-
     return null;
 
 }
 
 
 // ======================================================
-// CONVERSATION SEARCH
+// SEARCH CONVERSATION
 // ======================================================
 
 function searchConversation(text) {
@@ -1126,7 +1060,6 @@ function searchConversation(text) {
 
     }
 
-
     return null;
 
 }
@@ -1138,9 +1071,7 @@ function searchConversation(text) {
 
 function contextAnswer(text) {
 
-    // -----------------------------------------
     // WHY?
-    // -----------------------------------------
 
     if (
         text === "why" ||
@@ -1152,40 +1083,36 @@ function contextAnswer(text) {
 
             return (
                 "Because Earth has mass, it produces gravity. " +
-                "That gravitational attraction pulls objects toward Earth. 🌍"
+                "That gravitational attraction pulls objects toward Earth."
             );
 
         }
-
 
         if (lastTopic === "photosynthesis") {
 
             return (
                 "Plants need photosynthesis because it allows them " +
-                "to produce sugars that provide them with usable food energy. 🌱"
+                "to produce sugars that provide usable food energy."
             );
 
         }
-
 
         if (lastTopic === "sun") {
 
             return (
                 "The Sun shines because energy is produced by nuclear " +
-                "fusion reactions in its core. ☀️"
+                "fusion reactions in its core."
             );
 
         }
-
 
         if (lastTopic === "moon") {
 
             return (
-                "We see the Moon because sunlight reflects from its surface. 🌙"
+                "We see the Moon because sunlight reflects from its surface."
             );
 
         }
-
 
         if (lastTopic === "earth") {
 
@@ -1196,18 +1123,15 @@ function contextAnswer(text) {
 
         }
 
-
         return (
-            "Good question! 🤔 Tell me which part you mean by 'why' " +
+            "Good question! Tell me which part you mean by 'why' " +
             "and I'll explain it."
         );
 
     }
 
 
-    // -----------------------------------------
     // HOW?
-    // -----------------------------------------
 
     if (
         text === "how" ||
@@ -1224,7 +1148,6 @@ function contextAnswer(text) {
 
         }
 
-
         if (lastTopic === "photosynthesis") {
 
             return (
@@ -1235,7 +1158,6 @@ function contextAnswer(text) {
 
         }
 
-
         if (lastTopic === "ai") {
 
             return (
@@ -1245,7 +1167,6 @@ function contextAnswer(text) {
 
         }
 
-
         return (
             "I can explain how it works. Tell me which part you'd " +
             "like to explore."
@@ -1254,9 +1175,7 @@ function contextAnswer(text) {
     }
 
 
-    // -----------------------------------------
     // TELL ME MORE
-    // -----------------------------------------
 
     if (
         hasAny(text, [
@@ -1271,13 +1190,12 @@ function contextAnswer(text) {
         if (lastTopic) {
 
             return (
-                "Sure! 🧠 We were discussing " +
+                "Sure! We were discussing " +
                 formatTopic(lastTopic) +
                 ". Ask me what part you want to explore next."
             );
 
         }
-
 
         return (
             "Sure! Tell me which topic you'd like to explore."
@@ -1286,9 +1204,7 @@ function contextAnswer(text) {
     }
 
 
-    // -----------------------------------------
     // YES
-    // -----------------------------------------
 
     if (
         text === "yes" ||
@@ -1308,17 +1224,14 @@ function contextAnswer(text) {
 
         }
 
-
         return (
-            "Great! 😄 What would you like to do next?"
+            "Great! What would you like to do next?"
         );
 
     }
 
 
-    // -----------------------------------------
     // NO
-    // -----------------------------------------
 
     if (
         text === "no" ||
@@ -1337,10 +1250,7 @@ function contextAnswer(text) {
 
         }
 
-
-        return (
-            "No problem! 👍"
-        );
+        return "No problem!";
 
     }
 
@@ -1359,9 +1269,7 @@ function brilliantAnswer(message) {
     const text = normalize(message);
 
 
-    // -----------------------------------------
     // IDENTITY
-    // -----------------------------------------
 
     if (
         hasAny(text, [
@@ -1372,15 +1280,13 @@ function brilliantAnswer(message) {
     ) {
 
         return (
-            "I'm Brilliant 🤖 — the AI inside Project Brilliant."
+            "I'm Brilliant — the AI inside Project Brilliant."
         );
 
     }
 
 
-    // -----------------------------------------
     // CAPABILITIES
-    // -----------------------------------------
 
     if (
         hasAny(text, [
@@ -1395,15 +1301,13 @@ function brilliantAnswer(message) {
             "I can answer questions, remember recent conversation " +
             "context, chat with you, repeat your words, explain " +
             "school topics, use voice features when supported and " +
-            "continue getting smarter as we add more knowledge. 🧠🤖"
+            "continue getting smarter as we add more knowledge."
         );
 
     }
 
 
-    // -----------------------------------------
     // GOODBYE
-    // -----------------------------------------
 
     if (
         text === "bye" ||
@@ -1412,19 +1316,16 @@ function brilliantAnswer(message) {
     ) {
 
         return (
-            "Bye! 👋 Come back whenever you want to talk."
+            "Bye! Come back whenever you want to talk."
         );
 
     }
 
 
-    // -----------------------------------------
-    // CONTEXT FIRST
-    // -----------------------------------------
+    // CONTEXT
 
     const context =
         contextAnswer(text);
-
 
     if (context) {
 
@@ -1433,13 +1334,10 @@ function brilliantAnswer(message) {
     }
 
 
-    // -----------------------------------------
     // CONVERSATION
-    // -----------------------------------------
 
     const conversationAnswer =
         searchConversation(text);
-
 
     if (conversationAnswer) {
 
@@ -1448,13 +1346,10 @@ function brilliantAnswer(message) {
     }
 
 
-    // -----------------------------------------
     // KNOWLEDGE
-    // -----------------------------------------
 
     const knowledgeAnswer =
         searchKnowledge(text);
-
 
     if (knowledgeAnswer) {
 
@@ -1463,9 +1358,7 @@ function brilliantAnswer(message) {
     }
 
 
-    // -----------------------------------------
-    // FOLLOW-UP BASED ON LAST TOPIC
-    // -----------------------------------------
+    // LAST TOPIC
 
     if (
         text.includes("what about it") ||
@@ -1486,12 +1379,10 @@ function brilliantAnswer(message) {
     }
 
 
-    // -----------------------------------------
     // UNKNOWN
-    // -----------------------------------------
 
     return (
-        "Hmm 🤔 I don't have a confident answer for that yet.\n\n" +
+        "Hmm, I don't have a confident answer for that yet.\n\n" +
         "Try asking it another way, or give me a little more context."
     );
 
@@ -1514,7 +1405,7 @@ function formatTopic(topic) {
 
 
 // ======================================================
-// CHAT DISPLAY
+// DISPLAY USER MESSAGE
 // ======================================================
 
 function addUserMessage(text) {
@@ -1525,40 +1416,11 @@ function addUserMessage(text) {
     message.className =
         "message user-message";
 
-
     message.innerHTML = `
         <div class="bubble">
             ${escapeHTML(text)}
         </div>
     `;
-
-
-    chatBox.appendChild(message);
-
-    scrollChat();
-
-}
-
-
-function addAIMessage(text) {
-
-    const message =
-        document.createElement("div");
-
-    message.className =
-        "message ai-message";
-
-
-    message.innerHTML = `
-        <div class="avatar">
-            🤖
-        </div>
-
-        <div class="bubble">
-            ${escapeHTML(text).replace(/\n/g, "<br>")}
-        </div>
-    `;
-
 
     chatBox.appendChild(message);
 
@@ -1568,7 +1430,34 @@ function addAIMessage(text) {
 
 
 // ======================================================
-// SCROLL
+// DISPLAY AI MESSAGE
+// ======================================================
+
+function addAIMessage(text) {
+
+    const message =
+        document.createElement("div");
+
+    message.className =
+        "message ai-message";
+
+    message.innerHTML = `
+        <div class="avatar"></div>
+
+        <div class="bubble">
+            ${escapeHTML(text).replace(/\n/g, "<br>")}
+        </div>
+    `;
+
+    chatBox.appendChild(message);
+
+    scrollChat();
+
+}
+
+
+// ======================================================
+// SCROLL CHAT
 // ======================================================
 
 function scrollChat() {
@@ -1580,7 +1469,7 @@ function scrollChat() {
 
 
 // ======================================================
-// SPEECH
+// TEXT TO SPEECH
 // ======================================================
 
 function speak(text) {
@@ -1589,18 +1478,13 @@ function speak(text) {
         return;
     }
 
-
     window.speechSynthesis.cancel();
-
 
     const speech =
         new SpeechSynthesisUtterance(text);
 
-
     speech.rate = 1;
-
     speech.pitch = 1;
-
 
     window.speechSynthesis.speak(
         speech
@@ -1643,7 +1527,7 @@ if (recognition) {
     recognition.onstart = function () {
 
         statusText.textContent =
-            "Listening... 🎤";
+            "Listening...";
 
     };
 
@@ -1671,7 +1555,7 @@ if (recognition) {
 
         if (
             statusText.textContent ===
-            "Listening... 🎤"
+            "Listening..."
         ) {
 
             statusText.textContent =
