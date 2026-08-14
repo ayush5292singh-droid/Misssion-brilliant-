@@ -1268,6 +1268,189 @@ function brilliantAnswer(message) {
 
     const text = normalize(message);
 
+    // ==================================================
+    // IDENTITY
+    // ==================================================
+
+    if (
+        hasAny(text, [
+            "your name",
+            "who are you",
+            "what are you called",
+            "what is your name"
+        ])
+    ) {
+
+        return (
+            "I'm Brilliant — the AI inside Project Brilliant."
+        );
+
+    }
+
+
+    // ==================================================
+    // CREATOR / PROJECT
+    // ==================================================
+
+    if (
+        hasAny(text, [
+            "what is project brilliant",
+            "project brilliant",
+            "what is brilliant",
+            "tell me about brilliant"
+        ])
+    ) {
+
+        return (
+            "Project Brilliant is an interactive AI project designed " +
+            "to understand questions, continue conversations, repeat " +
+            "messages and gradually grow into a much larger knowledge system."
+        );
+
+    }
+
+
+    // ==================================================
+    // CAPABILITIES
+    // ==================================================
+
+    if (
+        hasAny(text, [
+            "what can you do",
+            "what do you do",
+            "your features",
+            "how can you help",
+            "what are your abilities",
+            "what are your functions"
+        ])
+    ) {
+
+        return (
+            "I can answer questions, understand simple follow-up questions, " +
+            "remember recent conversation context, chat with you, repeat " +
+            "your words, explain topics and use voice features when supported."
+        );
+
+    }
+
+
+    // ==================================================
+    // GREETING
+    // ==================================================
+
+    const conversationAnswer =
+        searchConversation(text);
+
+    if (conversationAnswer) {
+
+        return conversationAnswer;
+
+    }
+
+
+    // ==================================================
+    // CONTEXT QUESTIONS
+    // ==================================================
+
+    const context =
+        contextAnswer(text);
+
+    if (context) {
+
+        return context;
+
+    }
+
+
+    // ==================================================
+    // KNOWLEDGE QUESTIONS
+    // ==================================================
+
+    const knowledgeAnswer =
+        searchKnowledge(text);
+
+    if (knowledgeAnswer) {
+
+        return knowledgeAnswer;
+
+    }
+
+
+    // ==================================================
+    // SMART FOLLOW-UP
+    // ==================================================
+
+    if (
+        hasAny(text, [
+            "what about that",
+            "what about it",
+            "tell me more",
+            "explain more",
+            "go deeper",
+            "more about it"
+        ])
+    ) {
+
+        if (lastTopic) {
+
+            return (
+                "Sure. We were talking about " +
+                formatTopic(lastTopic) +
+                ". " +
+                "Ask me what you want to know next."
+            );
+
+        }
+
+    }
+
+
+    // ==================================================
+    // QUESTION DETECTION
+    // ==================================================
+
+    const isQuestion =
+        text.startsWith("what ") ||
+        text.startsWith("why ") ||
+        text.startsWith("how ") ||
+        text.startsWith("when ") ||
+        text.startsWith("where ") ||
+        text.startsWith("who ") ||
+        text.startsWith("which ") ||
+        text.startsWith("can ") ||
+        text.startsWith("is ") ||
+        text.startsWith("are ") ||
+        text.startsWith("does ") ||
+        text.startsWith("do ") ||
+        text.startsWith("will ") ||
+        text.startsWith("should ");
+
+
+    if (isQuestion) {
+
+        return (
+            "That's a good question. I don't have a confident answer " +
+            "for that topic in my current knowledge yet. " +
+            "Try asking it another way, or give me more context."
+        );
+
+    }
+
+
+    // ==================================================
+    // GENERAL UNKNOWN MESSAGE
+    // ==================================================
+
+    return (
+        "I'm not completely sure what you mean yet. " +
+        "You can ask me a question, tell me something, or ask me " +
+        "to explain a topic."
+    );
+
+}
+
+    const text = normalize(message);
+
 
     // IDENTITY
 
