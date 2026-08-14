@@ -1,6 +1,6 @@
 // ======================================================
 // PROJECT BRILLIANT
-// PART 3 — HUMAN-STYLE QUESTION UNDERSTANDING
+// PART 4 — HUMAN INTERACTION ENGINE
 // ======================================================
 
 
@@ -26,6 +26,10 @@ const statusText = document.getElementById("status");
 let currentMode = "question";
 
 let conversation = [];
+
+let lastUserMessage = "";
+
+let lastIntent = "";
 
 
 // ======================================================
@@ -80,6 +84,9 @@ function sendMessage() {
         role: "user",
         message: text
     });
+
+
+    lastUserMessage = text;
 
 
     statusText.textContent =
@@ -149,7 +156,7 @@ input.addEventListener(
 
 
 // ======================================================
-// TEXT CLEANING
+// TEXT NORMALIZATION
 // ======================================================
 
 function normalize(text) {
@@ -164,7 +171,7 @@ function normalize(text) {
 
 
 // ======================================================
-// WORD MATCHING
+// KEYWORD MATCHER
 // ======================================================
 
 function hasAny(text, words) {
@@ -179,18 +186,17 @@ function hasAny(text, words) {
 
 
 // ======================================================
-// EXACT / CLOSE INTENT DETECTION
+// INTENT DETECTION
 // ======================================================
 
-function detectIntent(text) {
+function detectIntent(message) {
 
-    const t = normalize(text);
+    const text = normalize(message);
 
 
     // GREETING
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "hello",
             "hi",
             "hey",
@@ -206,9 +212,8 @@ function detectIntent(text) {
 
 
     // NAME
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "your name",
             "who are you",
             "what are you called",
@@ -219,10 +224,23 @@ function detectIntent(text) {
     }
 
 
-    // HOW ARE YOU
-
+    // CAPABILITIES
     if (
-        hasAny(t, [
+        hasAny(text, [
+            "what can you do",
+            "what do you do",
+            "your features",
+            "what are your features",
+            "how can you help me"
+        ])
+    ) {
+        return "capabilities";
+    }
+
+
+    // HOW ARE YOU
+    if (
+        hasAny(text, [
             "how are you",
             "how r u",
             "how are u",
@@ -235,13 +253,12 @@ function detectIntent(text) {
 
 
     // THANKS
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "thank you",
             "thanks",
-            "thx",
-            "thank u"
+            "thank u",
+            "thx"
         ])
     ) {
         return "thanks";
@@ -249,11 +266,10 @@ function detectIntent(text) {
 
 
     // GOODBYE
-
     if (
-        hasAny(t, [
-            "bye",
-            "goodbye",
+        text === "bye" ||
+        text === "goodbye" ||
+        hasAny(text, [
             "see you",
             "see ya"
         ])
@@ -262,10 +278,173 @@ function detectIntent(text) {
     }
 
 
-    // GRAVITY
-
+    // BOREDOM
     if (
-        hasAny(t, [
+        hasAny(text, [
+            "im bored",
+            "i am bored",
+            "so bored",
+            "bored right now",
+            "nothing to do"
+        ])
+    ) {
+        return "bored";
+    }
+
+
+    // CONFUSION
+    if (
+        hasAny(text, [
+            "im confused",
+            "i am confused",
+            "confused",
+            "i dont understand",
+            "i do not understand",
+            "i don't understand",
+            "this is confusing"
+        ])
+    ) {
+        return "confused";
+    }
+
+
+    // EXCITEMENT
+    if (
+        hasAny(text, [
+            "im excited",
+            "i am excited",
+            "so excited",
+            "this is amazing",
+            "this is awesome"
+        ])
+    ) {
+        return "excited";
+    }
+
+
+    // SAD / DISAPPOINTED
+    if (
+        hasAny(text, [
+            "im sad",
+            "i am sad",
+            "feeling sad",
+            "im disappointed",
+            "i am disappointed",
+            "that sucks",
+            "im upset",
+            "i am upset"
+        ])
+    ) {
+        return "sad";
+    }
+
+
+    // HAPPY
+    if (
+        hasAny(text, [
+            "im happy",
+            "i am happy",
+            "feeling happy",
+            "im feeling good",
+            "i am feeling good"
+        ])
+    ) {
+        return "happy";
+    }
+
+
+    // COMPLIMENT
+    if (
+        hasAny(text, [
+            "you are smart",
+            "you're smart",
+            "you are amazing",
+            "you're amazing",
+            "you are awesome",
+            "you're awesome",
+            "good job",
+            "well done",
+            "nice"
+        ])
+    ) {
+        return "compliment";
+    }
+
+
+    // LAUGHTER
+    if (
+        hasAny(text, [
+            "lol",
+            "lmao",
+            "haha",
+            "hahaha",
+            "😂",
+            "that was funny"
+        ])
+    ) {
+        return "laugh";
+    }
+
+
+    // INTERESTING
+    if (
+        hasAny(text, [
+            "interesting",
+            "thats cool",
+            "that's cool",
+            "cool fact",
+            "thats amazing",
+            "that's amazing"
+        ])
+    ) {
+        return "interesting";
+    }
+
+
+    // HELP
+    if (
+        hasAny(text, [
+            "help me",
+            "i need help",
+            "can you help",
+            "please help"
+        ])
+    ) {
+        return "help";
+    }
+
+
+    // CHAT
+    if (
+        hasAny(text, [
+            "can we chat",
+            "lets chat",
+            "let's chat",
+            "talk to me",
+            "can we talk",
+            "chat with me"
+        ])
+    ) {
+        return "chat";
+    }
+
+
+    // SOMETHING INTERESTING
+    if (
+        hasAny(text, [
+            "tell me something",
+            "tell me something interesting",
+            "surprise me",
+            "entertain me"
+        ])
+    ) {
+        return "surprise";
+    }
+
+
+    // GRAVITY
+    if (
+        hasAny(text, [
             "gravity",
             "things fall",
             "objects fall",
@@ -280,19 +459,12 @@ function detectIntent(text) {
 
 
     // EARTH
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "planet earth",
             "our planet",
             "tell me about earth",
-            "what is earth",
-            "earth"
-        ])
-        &&
-        !hasAny(t, [
-            "earthquake",
-            "earth day"
+            "what is earth"
         ])
     ) {
         return "earth";
@@ -300,12 +472,10 @@ function detectIntent(text) {
 
 
     // SUN
-
     if (
-        hasAny(t, [
-            "the sun",
-            "what is sun",
+        hasAny(text, [
             "what is the sun",
+            "what is sun",
             "tell me about sun",
             "sun made of"
         ])
@@ -315,12 +485,10 @@ function detectIntent(text) {
 
 
     // MOON
-
     if (
-        hasAny(t, [
-            "the moon",
-            "what is moon",
+        hasAny(text, [
             "what is the moon",
+            "what is moon",
             "tell me about moon"
         ])
     ) {
@@ -329,9 +497,8 @@ function detectIntent(text) {
 
 
     // SOLAR SYSTEM
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "solar system",
             "our planets",
             "planets in our system",
@@ -343,9 +510,8 @@ function detectIntent(text) {
 
 
     // PHOTOSYNTHESIS
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "photosynthesis",
             "how plants make food",
             "how plants make their food",
@@ -357,9 +523,8 @@ function detectIntent(text) {
 
 
     // DNA
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "dna",
             "genetic information",
             "genetic material"
@@ -370,9 +535,8 @@ function detectIntent(text) {
 
 
     // CELL
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "what is a cell",
             "what are cells",
             "cell in biology",
@@ -385,14 +549,12 @@ function detectIntent(text) {
 
 
     // HEART
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "heart function",
             "function of heart",
             "what does heart do",
-            "what does the heart do",
-            "heart pump"
+            "what does the heart do"
         ])
     ) {
         return "heart";
@@ -400,14 +562,12 @@ function detectIntent(text) {
 
 
     // BRAIN
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "brain function",
             "function of brain",
             "what does brain do",
-            "what does the brain do",
-            "brain controls"
+            "what does the brain do"
         ])
     ) {
         return "brain";
@@ -415,9 +575,8 @@ function detectIntent(text) {
 
 
     // WATER
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "water formula",
             "formula of water",
             "what is water made of",
@@ -430,13 +589,11 @@ function detectIntent(text) {
 
 
     // ATOM
-
     if (
-        hasAny(t, [
-            "atom",
+        hasAny(text, [
             "what is an atom",
             "what are atoms",
-            "smallest unit of element"
+            "atom"
         ])
     ) {
         return "atom";
@@ -444,9 +601,8 @@ function detectIntent(text) {
 
 
     // ELEMENT
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "what is an element",
             "define element",
             "chemical element"
@@ -457,9 +613,8 @@ function detectIntent(text) {
 
 
     // COMPOUND
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "what is a compound",
             "define compound",
             "chemical compound"
@@ -470,9 +625,8 @@ function detectIntent(text) {
 
 
     // AI
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "what is ai",
             "what is artificial intelligence",
             "artificial intelligence",
@@ -484,9 +638,8 @@ function detectIntent(text) {
 
 
     // HTML
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "what is html",
             "html meaning",
             "what does html stand for"
@@ -497,9 +650,8 @@ function detectIntent(text) {
 
 
     // CSS
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "what is css",
             "css meaning",
             "what does css stand for"
@@ -510,9 +662,8 @@ function detectIntent(text) {
 
 
     // JAVASCRIPT
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "what is javascript",
             "what is js",
             "javascript meaning"
@@ -522,14 +673,12 @@ function detectIntent(text) {
     }
 
 
-    // CAPITAL OF INDIA
-
+    // INDIA
     if (
-        hasAny(t, [
+        hasAny(text, [
             "capital of india",
             "capital city of india",
-            "india capital",
-            "what city is the capital of india"
+            "india capital"
         ])
     ) {
         return "india_capital";
@@ -537,9 +686,8 @@ function detectIntent(text) {
 
 
     // JOKE
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "tell me a joke",
             "give me a joke",
             "make me laugh",
@@ -551,9 +699,8 @@ function detectIntent(text) {
 
 
     // FACT
-
     if (
-        hasAny(t, [
+        hasAny(text, [
             "random fact",
             "fun fact",
             "tell me a fact",
@@ -570,101 +717,268 @@ function detectIntent(text) {
 
 
 // ======================================================
-// ANSWER ENGINE
+// MAIN ANSWER ENGINE
 // ======================================================
 
 function brilliantAnswer(message) {
 
     const text = normalize(message);
 
-    const intent = detectIntent(text);
+    const intent = detectIntent(message);
+
+    lastIntent = intent;
 
 
     switch (intent) {
 
 
-        // ----------------------------------------------
+        // ==================================================
         // GREETING
-        // ----------------------------------------------
+        // ==================================================
 
         case "greeting":
 
             return randomAnswer([
-                "Hey! 👋 I'm Brilliant. What's on your mind?",
-                "Hello! 🤖 Nice to see you. What would you like to ask?",
-                "Hi! 😊 I'm ready to chat with you.",
-                "Hey there! Let's learn something interesting."
+                "Hey! 👋 What's on your mind?",
+                "Hello! 🤖 I'm ready to chat.",
+                "Hi! 😊 What would you like to talk about?",
+                "Hey there! Let's do something interesting."
             ]);
 
 
-        // ----------------------------------------------
+        // ==================================================
         // NAME
-        // ----------------------------------------------
+        // ==================================================
 
         case "name":
 
             return (
-                "I'm Brilliant 🤖 — the AI inside " +
-                "Project Brilliant."
+                "I'm Brilliant 🤖 — the interactive AI " +
+                "inside Project Brilliant."
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
+        // CAPABILITIES
+        // ==================================================
+
+        case "capabilities":
+
+            return (
+                "I can currently:\n\n" +
+                "🧠 Answer knowledge questions\n" +
+                "💬 Have basic conversations\n" +
+                "🔁 Repeat exactly what you say\n" +
+                "🎤 Understand voice input when supported\n" +
+                "🔊 Speak my answers\n" +
+                "📚 Explain science, maths and technology\n" +
+                "😂 Tell jokes and interesting facts\n\n" +
+                "And we're still upgrading me!"
+            );
+
+
+        // ==================================================
         // HOW ARE YOU
-        // ----------------------------------------------
+        // ==================================================
 
         case "how_are_you":
 
             return randomAnswer([
-                "I'm doing great! ⚡ Ready for your next question.",
-                "I'm excellent! 🤖 Thanks for asking.",
-                "I'm doing well! What can I help you with?"
+                "I'm doing great! ⚡ Thanks for asking.",
+                "I'm excellent! 🤖 Ready for another question.",
+                "I'm doing well! What should we talk about?"
             ]);
 
 
-        // ----------------------------------------------
+        // ==================================================
         // THANKS
-        // ----------------------------------------------
+        // ==================================================
 
         case "thanks":
 
             return randomAnswer([
                 "You're welcome! 😊",
                 "Anytime! 🤝",
-                "Glad I could help! ⭐"
+                "Glad I could help!",
+                "No problem! ⭐"
             ]);
 
 
-        // ----------------------------------------------
+        // ==================================================
         // GOODBYE
-        // ----------------------------------------------
+        // ==================================================
 
         case "goodbye":
 
             return (
-                "Goodbye! 👋 I'll be here whenever " +
-                "you want to chat."
+                "Bye! 👋 I'll be here whenever you want to chat."
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
+        // BORED
+        // ==================================================
+
+        case "bored":
+
+            return (
+                "Bored? 😎 Let's fix that!\n\n" +
+                "Pick one:\n" +
+                "🎯 Give me a challenge\n" +
+                "🧠 Ask me a brain teaser\n" +
+                "😂 Ask for a joke\n" +
+                "🌍 Ask for a random fact\n" +
+                "🎮 Give me a game idea\n" +
+                "📚 Learn something new"
+            );
+
+
+        // ==================================================
+        // CONFUSED
+        // ==================================================
+
+        case "confused":
+
+            return (
+                "No problem. 🧠 Confusion usually means we need " +
+                "to break the idea into smaller pieces.\n\n" +
+                "Tell me exactly which part is confusing you, " +
+                "and I'll try to explain it more simply."
+            );
+
+
+        // ==================================================
+        // EXCITED
+        // ==================================================
+
+        case "excited":
+
+            return (
+                "That's awesome! 🔥 I can feel the excitement " +
+                "through the chat. What happened?"
+            );
+
+
+        // ==================================================
+        // SAD / DISAPPOINTED
+        // ==================================================
+
+        case "sad":
+
+            return (
+                "I'm sorry you're feeling that way. 💙 " +
+                "If you want, you can tell me what happened. " +
+                "I'll listen and try to help."
+            );
+
+
+        // ==================================================
+        // HAPPY
+        // ==================================================
+
+        case "happy":
+
+            return (
+                "That's great to hear! 😄 What's making your day good?"
+            );
+
+
+        // ==================================================
+        // COMPLIMENT
+        // ==================================================
+
+        case "compliment":
+
+            return randomAnswer([
+                "Thanks! 🤖 That made my circuits happy.",
+                "Haha, thank you! 😄",
+                "I appreciate that! ⭐"
+            ]);
+
+
+        // ==================================================
+        // LAUGH
+        // ==================================================
+
+        case "laugh":
+
+            return randomAnswer([
+                "😂 Glad that made you laugh!",
+                "Haha! 😄",
+                "Mission accomplished: laughter detected. 🤖"
+            ]);
+
+
+        // ==================================================
+        // INTERESTING
+        // ==================================================
+
+        case "interesting":
+
+            return (
+                "Right? 😎 There's always something surprising " +
+                "to discover. Want another interesting fact?"
+            );
+
+
+        // ==================================================
+        // HELP
+        // ==================================================
+
+        case "help":
+
+            return (
+                "Absolutely! 🤝 Tell me what you're trying to do " +
+                "or what you're stuck on, and I'll help you work " +
+                "through it."
+            );
+
+
+        // ==================================================
+        // CHAT
+        // ==================================================
+
+        case "chat":
+
+            return randomAnswer([
+                "Of course! 😎 What's going on?",
+                "Sure! Let's chat. What's on your mind?",
+                "Absolutely. 🤖 Start anywhere you want."
+            ]);
+
+
+        // ==================================================
+        // SURPRISE
+        // ==================================================
+
+        case "surprise":
+
+            return randomAnswer([
+                "Here's one: Octopuses have three hearts. 🐙",
+                "Here's a cool one: Jupiter is so large that " +
+                "more than 1,000 Earths could fit inside it by volume. 🪐",
+                "Here's a strange fact: A day on Venus is longer " +
+                "than a Venusian year. 🤯"
+            ]);
+
+
+        // ==================================================
         // GRAVITY
-        // ----------------------------------------------
+        // ==================================================
 
         case "gravity":
 
             return (
-                "Gravity is the attraction between objects " +
-                "that have mass. 🌍\n\n" +
-                "On Earth, gravity pulls objects toward the " +
-                "ground. That's why when you drop something, " +
-                "it falls downward."
+                "Gravity is the attraction between objects that " +
+                "have mass. 🌍\n\n" +
+                "On Earth, it pulls objects toward the ground. " +
+                "That's why a dropped object falls downward."
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // EARTH
-        // ----------------------------------------------
+        // ==================================================
 
         case "earth":
 
@@ -675,35 +989,34 @@ function brilliantAnswer(message) {
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // SUN
-        // ----------------------------------------------
+        // ==================================================
 
         case "sun":
 
             return (
                 "The Sun is a star at the center of our solar " +
-                "system. ☀️ It provides most of the energy that " +
-                "drives Earth's climate and supports life."
+                "system. ☀️ It provides energy that supports " +
+                "life on Earth."
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // MOON
-        // ----------------------------------------------
+        // ==================================================
 
         case "moon":
 
             return (
                 "The Moon is Earth's natural satellite. 🌙 " +
-                "It orbits Earth and shines because it reflects " +
-                "light from the Sun."
+                "It orbits Earth and reflects sunlight."
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // SOLAR SYSTEM
-        // ----------------------------------------------
+        // ==================================================
 
         case "solar_system":
 
@@ -714,22 +1027,22 @@ function brilliantAnswer(message) {
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // PHOTOSYNTHESIS
-        // ----------------------------------------------
+        // ==================================================
 
         case "photosynthesis":
 
             return (
-                "Photosynthesis is the process plants use to " +
-                "make food. 🌱 They use light energy, water and " +
-                "carbon dioxide to produce sugars and release oxygen."
+                "Photosynthesis is how green plants make food. 🌱 " +
+                "They use light energy, water and carbon dioxide " +
+                "to produce sugars and release oxygen."
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // DNA
-        // ----------------------------------------------
+        // ==================================================
 
         case "dna":
 
@@ -739,9 +1052,9 @@ function brilliantAnswer(message) {
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // CELL
-        // ----------------------------------------------
+        // ==================================================
 
         case "cell":
 
@@ -751,9 +1064,9 @@ function brilliantAnswer(message) {
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // HEART
-        // ----------------------------------------------
+        // ==================================================
 
         case "heart":
 
@@ -763,9 +1076,9 @@ function brilliantAnswer(message) {
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // BRAIN
-        // ----------------------------------------------
+        // ==================================================
 
         case "brain":
 
@@ -776,9 +1089,9 @@ function brilliantAnswer(message) {
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // WATER
-        // ----------------------------------------------
+        // ==================================================
 
         case "water":
 
@@ -788,22 +1101,21 @@ function brilliantAnswer(message) {
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // ATOM
-        // ----------------------------------------------
+        // ==================================================
 
         case "atom":
 
             return (
                 "An atom is the basic unit of a chemical element. " +
-                "It contains a nucleus made of protons and usually " +
-                "neutrons, with electrons around the nucleus."
+                "It contains a nucleus and electrons around it."
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // ELEMENT
-        // ----------------------------------------------
+        // ==================================================
 
         case "element":
 
@@ -813,9 +1125,9 @@ function brilliantAnswer(message) {
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // COMPOUND
-        // ----------------------------------------------
+        // ==================================================
 
         case "compound":
 
@@ -825,59 +1137,59 @@ function brilliantAnswer(message) {
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // AI
-        // ----------------------------------------------
+        // ==================================================
 
         case "ai":
 
             return (
                 "Artificial intelligence, or AI, is technology " +
-                "that allows computers to perform tasks that " +
-                "can require human-like abilities such as " +
-                "recognition, reasoning and language processing."
+                "that allows computers to perform tasks that can " +
+                "require human-like abilities such as recognizing " +
+                "patterns, understanding language and reasoning."
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // HTML
-        // ----------------------------------------------
+        // ==================================================
 
         case "html":
 
             return (
                 "HTML stands for HyperText Markup Language. " +
-                "It is used to structure content on web pages."
+                "It structures content on web pages."
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // CSS
-        // ----------------------------------------------
+        // ==================================================
 
         case "css":
 
             return (
                 "CSS stands for Cascading Style Sheets. " +
-                "It controls the appearance and layout of web pages."
+                "It controls the appearance and layout of websites."
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // JAVASCRIPT
-        // ----------------------------------------------
+        // ==================================================
 
         case "javascript":
 
             return (
                 "JavaScript is a programming language commonly " +
-                "used to make websites interactive and dynamic."
+                "used to make websites interactive."
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // INDIA
-        // ----------------------------------------------
+        // ==================================================
 
         case "india_capital":
 
@@ -886,9 +1198,9 @@ function brilliantAnswer(message) {
             );
 
 
-        // ----------------------------------------------
+        // ==================================================
         // JOKE
-        // ----------------------------------------------
+        // ==================================================
 
         case "joke":
 
@@ -899,40 +1211,35 @@ function brilliantAnswer(message) {
                 "Why was the math book sad? " +
                 "Because it had too many problems! 😄",
 
-                "What do computers eat? " +
-                "Microchips! 🤖"
+                "What do computers eat? Microchips! 🤖"
             ]);
 
 
-        // ----------------------------------------------
+        // ==================================================
         // FACT
-        // ----------------------------------------------
+        // ==================================================
 
         case "fact":
 
             return randomAnswer([
                 "Octopuses have three hearts. 🐙",
-
                 "A day on Venus is longer than its year. 🪐",
-
-                "Lightning can heat the surrounding air " +
-                "to extremely high temperatures. ⚡",
-
-                "Jupiter is the largest planet in our solar system. 🪐"
+                "Jupiter is the largest planet in our solar system. 🪐",
+                "Lightning can heat surrounding air to extremely " +
+                "high temperatures. ⚡"
             ]);
 
 
-        // ----------------------------------------------
+        // ==================================================
         // UNKNOWN
-        // ----------------------------------------------
+        // ==================================================
 
         default:
 
             return (
-                "I couldn't confidently identify that question yet. 🤔\n\n" +
-                "Try asking it another way. Project Brilliant " +
-                "will become much better at understanding natural " +
-                "human questions as we continue building it."
+                "I'm not completely sure about that yet. 🤔\n\n" +
+                "Try explaining your question another way. " +
+                "I'm still learning how humans phrase things."
             );
 
     }
@@ -1053,18 +1360,14 @@ function speak(text) {
 let recognition = null;
 
 
-if (
-    "SpeechRecognition" in window
-) {
+if ("SpeechRecognition" in window) {
 
     recognition =
         new SpeechRecognition();
 
 }
 
-else if (
-    "webkitSpeechRecognition" in window
-) {
+else if ("webkitSpeechRecognition" in window) {
 
     recognition =
         new webkitSpeechRecognition();
@@ -1081,56 +1384,51 @@ if (recognition) {
     recognition.interimResults = false;
 
 
-    recognition.onstart =
-        function () {
+    recognition.onstart = function () {
+
+        statusText.textContent =
+            "Listening... 🎤";
+
+    };
+
+
+    recognition.onresult = function (event) {
+
+        const speechText =
+            event.results[0][0].transcript;
+
+
+        input.value =
+            speechText;
+
+
+        statusText.textContent =
+            "Got it! Press send.";
+
+    };
+
+
+    recognition.onerror = function () {
+
+        statusText.textContent =
+            "Couldn't hear that.";
+
+    };
+
+
+    recognition.onend = function () {
+
+        if (
+            statusText.textContent ===
+            "Listening... 🎤"
+        ) {
 
             statusText.textContent =
-                "Listening... 🎤";
+                "Brilliant is ready...";
 
-        };
+        }
 
-
-    recognition.onresult =
-        function (event) {
-
-            const speechText =
-                event.results[0][0]
-                    .transcript;
-
-
-            input.value =
-                speechText;
-
-
-            statusText.textContent =
-                "Got it! Press send.";
-
-        };
-
-
-    recognition.onerror =
-        function () {
-
-            statusText.textContent =
-                "Couldn't hear that.";
-
-        };
-
-
-    recognition.onend =
-        function () {
-
-            if (
-                statusText.textContent ===
-                "Listening... 🎤"
-            ) {
-
-                statusText.textContent =
-                    "Brilliant is ready...";
-
-            }
-
-        };
+    };
 
 
     micButton.addEventListener(
