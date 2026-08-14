@@ -1024,6 +1024,35 @@ function findKnowledge(text) {
         for (const word of item.words) {
 
             if (text.includes(word)) {
+                score += word.length;
+            }
+
+        }
+
+        if (score > bestScore) {
+            bestScore = score;
+            best = item;
+        }
+    }
+
+    if (best) {
+        lastTopic = best.topic;
+        return best.answer;
+    }
+
+    return null;
+}
+
+    let best = null;
+    let bestScore = 0;
+
+    for (const item of knowledge) {
+
+        let score = 0;
+
+        for (const word of item.words) {
+
+            if (text.includes(word)) {
 
                 score += word.length;
 
