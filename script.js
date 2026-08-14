@@ -816,73 +816,135 @@ const knowledge = [
 // HUMAN CONVERSATION
 // ======================================================
 
+// ======================================================
+// PROJECT BRILLIANT
+// PART 12 — HUMAN INTERACTION ENGINE
+// ======================================================
+
 const conversationPatterns = [
 
+    // ==================================================
+    // GREETINGS
+    // ==================================================
+
     {
-        words: ["hello", "hi", "hey", "hii"],
+        words: [
+            "hi",
+            "hello",
+            "hey",
+            "hii",
+            "hiii",
+            "good morning",
+            "good afternoon",
+            "good evening"
+        ],
+
         answers: [
             "Hey! What's on your mind?",
             "Hello! What would you like to talk about?",
-            "Hi! I'm ready to chat."
+            "Hi! I'm ready to chat.",
+            "Hey there! What can we explore today?"
         ]
     },
 
+
+    // ==================================================
+    // HOW ARE YOU
+    // ==================================================
+
     {
-        words: ["how are you", "how r u", "how are u"],
+        words: [
+            "how are you",
+            "how r u",
+            "how are u",
+            "how are you doing",
+            "how do you feel"
+        ],
+
         answers: [
-            "I'm doing great! What are you thinking about?",
-            "I'm doing well and ready to help!",
-            "I'm ready for our next conversation."
+            "I'm doing great and ready to help!",
+            "I'm doing well. What's happening with you?",
+            "I'm ready for our next conversation!"
         ]
     },
 
+
+    // ==================================================
+    // BOREDOM
+    // ==================================================
+
     {
-        words: ["im bored", "i am bored", "im so bored", "i am so bored"],
+        words: [
+            "i am bored",
+            "im bored",
+            "i am so bored",
+            "im so bored",
+            "bored"
+        ],
+
         answers: [
-            "Boredom detected! Want a riddle, quiz, fact or challenge?",
-            "Let's fix that! Pick a topic and I'll make it interesting.",
-            "How about a brain challenge?"
+            "Let's fix that! I can give you a riddle, quiz, fact or challenge.",
+            "Boredom detected. Want a brain challenge?",
+            "Let's make things interesting. Pick science, space, maths, technology or a random challenge."
         ]
     },
 
+
+    // ==================================================
+    // HAPPINESS
+    // ==================================================
+
     {
-        words: ["im happy", "i am happy", "feeling happy"],
+        words: [
+            "i am happy",
+            "im happy",
+            "i feel happy",
+            "feeling happy",
+            "i am feeling good"
+        ],
+
         answers: [
             "That's great! What's making you happy?",
-            "Awesome! Tell me about it.",
-            "Nice! I want to hear what happened."
+            "Awesome! Tell me what happened.",
+            "Nice! I want to hear about it."
         ]
     },
 
+
+    // ==================================================
+    // EXCITEMENT
+    // ==================================================
+
     {
-        words: ["im excited", "i am excited", "so excited"],
+        words: [
+            "i am excited",
+            "im excited",
+            "so excited",
+            "i feel excited",
+            "excited"
+        ],
+
         answers: [
             "Awesome! What are you excited about?",
             "Nice! Tell me what's happening.",
-            "I can feel the excitement! What's going on?"
+            "I can sense the excitement! What's going on?"
         ]
     },
 
-    {
-        words: ["im tired", "i am tired", "feeling tired"],
-        answers: [
-            "Sounds like you've had a long day. What made you tired?",
-            "Maybe a short break would help. Want to chat?",
-            "Sounds tiring. Tell me about your day."
-        ]
-    },
+
+    // ==================================================
+    // SADNESS
+    // ==================================================
 
     {
-        words: ["im confused", "i am confused", "i dont understand", "i don't understand"],
-        answers: [
-            "No problem. Tell me which part is confusing.",
-            "Let's break it down step by step.",
-            "That's okay. Give me the question and I'll explain it simply."
-        ]
-    },
+        words: [
+            "i am sad",
+            "im sad",
+            "feeling sad",
+            "i feel sad",
+            "bad day"
+        ],
 
-    {
-        words: ["im sad", "i am sad", "feeling sad", "bad day"],
         answers: [
             "I'm sorry you're having a rough day. Want to talk about it?",
             "That doesn't sound like a great day. I'm here to listen.",
@@ -890,8 +952,21 @@ const conversationPatterns = [
         ]
     },
 
+
+    // ==================================================
+    // ANGER
+    // ==================================================
+
     {
-        words: ["im angry", "i am angry", "im mad", "i am mad"],
+        words: [
+            "i am angry",
+            "im angry",
+            "i am mad",
+            "im mad",
+            "i am annoyed",
+            "im annoyed"
+        ],
+
         answers: [
             "Sounds like something really annoyed you. What happened?",
             "I hear you. Want to tell me what made you angry?",
@@ -899,89 +974,360 @@ const conversationPatterns = [
         ]
     },
 
+
+    // ==================================================
+    // CONFUSION
+    // ==================================================
+
     {
-        words: ["thank you", "thanks", "thank u"],
+        words: [
+            "i am confused",
+            "im confused",
+            "i don't understand",
+            "i dont understand",
+            "i am not understanding",
+            "i don't get it",
+            "i dont get it"
+        ],
+
         answers: [
-            "You're welcome!",
-            "Anytime!",
-            "Glad I could help!"
+            "No problem. Tell me which part is confusing.",
+            "That's okay. Let's break it down step by step.",
+            "Give me the question and I'll explain it simply."
         ]
     },
 
+
+    // ==================================================
+    // TIRED
+    // ==================================================
+
     {
-        words: ["cool", "thats cool", "that's cool", "awesome"],
+        words: [
+            "i am tired",
+            "im tired",
+            "feeling tired",
+            "i feel tired"
+        ],
+
         answers: [
-            "Glad you think so!",
-            "Right? Pretty interesting!",
-            "Absolutely!"
+            "Sounds like you've had a long day. What made you tired?",
+            "Maybe a short break would help. Want to chat instead?",
+            "Sounds tiring. Tell me about your day."
         ]
     },
 
+
+    // ==================================================
+    // STUDYING
+    // ==================================================
+
     {
-        words: ["thats interesting", "that's interesting", "interesting"],
+        words: [
+            "i need to study",
+            "i have to study",
+            "help me study",
+            "lets study",
+            "let's study",
+            "study with me"
+        ],
+
         answers: [
-            "Glad you found it interesting!",
-            "There's actually more to it.",
-            "Exactly! Want to explore it further?"
+            "Absolutely! Tell me the subject and I'll help you.",
+            "Study mode activated. What subject are we working on?",
+            "Let's do it. Give me your topic or question."
         ]
     },
 
+
+    // ==================================================
+    // HOMEWORK
+    // ==================================================
+
     {
-        words: ["really", "seriously", "no way", "wow"],
+        words: [
+            "help with homework",
+            "homework help",
+            "i have homework",
+            "help me with homework"
+        ],
+
         answers: [
-            "Yep! Pretty interesting, right?",
-            "I know! There's a lot to discover.",
-            "Surprising, isn't it?"
+            "Sure! Send me the question and we'll work through it.",
+            "Of course. What subject is the homework?",
+            "Send the problem over and let's solve it."
         ]
     },
 
+
+    // ==================================================
+    // MOTIVATION
+    // ==================================================
+
     {
-        words: ["lol", "lmao", "haha", "hahaha"],
+        words: [
+            "motivate me",
+            "i need motivation",
+            "give me motivation",
+            "motivation please",
+            "motivate me to study"
+        ],
+
         answers: [
-            "Haha!",
-            "Glad you're enjoying it!",
-            "That made me smile."
+            "You don't need to finish everything at once. Start with the next small step.",
+            "Focus on progress, not perfection. One question at a time.",
+            "Start for just a few minutes. Getting started is often the hardest part."
         ]
     },
 
+
+    // ==================================================
+    // JOKES
+    // ==================================================
+
     {
-        words: ["i dont know", "i don't know", "idk", "not sure"],
+        words: [
+            "tell me a joke",
+            "make me laugh",
+            "joke please",
+            "say a joke"
+        ],
+
         answers: [
-            "That's okay. We can figure it out together.",
-            "No problem. Let's start with the basics.",
-            "That's completely fine."
+            "Why did the computer go to the doctor? Because it had a virus!",
+            "Why was the maths book sad? It had too many problems.",
+            "What do you call a computer that sings? A-Dell!"
         ]
     },
 
+
+    // ==================================================
+    // RIDDLES
+    // ==================================================
+
     {
-        words: ["okay", "ok", "alright", "got it"],
+        words: [
+            "give me a riddle",
+            "tell me a riddle",
+            "riddle",
+            "brain teaser"
+        ],
+
         answers: [
-            "Great!",
-            "Perfect!",
-            "Awesome. What's next?"
+            "Here's one: I have keys but no locks, space but no room. What am I? Think about it!",
+            "Brain teaser: What has hands but cannot clap?",
+            "Here's a challenge: What gets wetter the more it dries?"
         ]
     },
 
-    {
-        words: ["talk to me", "lets talk", "let's talk", "can we talk"],
-        answers: [
-            "Absolutely. Pick any topic!",
-            "Sure! What's on your mind?",
-            "Of course. Let's talk!"
-        ]
-    },
+
+    // ==================================================
+    // FACTS
+    // ==================================================
 
     {
-        words: ["tell me something interesting", "tell me a fact", "random fact"],
+        words: [
+            "tell me a fact",
+            "give me a fact",
+            "random fact",
+            "interesting fact",
+            "fun fact"
+        ],
+
         answers: [
             "Fun fact: a day on Venus is longer than its year.",
             "Fun fact: octopuses have three hearts.",
             "Fun fact: lightning can heat the surrounding air to extremely high temperatures."
         ]
+    },
+
+
+    // ==================================================
+    // QUIZ
+    // ==================================================
+
+    {
+        words: [
+            "quiz me",
+            "give me a quiz",
+            "start a quiz",
+            "test me",
+            "ask me questions"
+        ],
+
+        answers: [
+            "Quiz mode sounds good! Choose a topic: science, maths, space, biology or general knowledge.",
+            "Let's test your brain! Pick a subject.",
+            "Ready! Tell me the topic for your quiz."
+        ]
+    },
+
+
+    // ==================================================
+    // THANKS
+    // ==================================================
+
+    {
+        words: [
+            "thank you",
+            "thanks",
+            "thank u",
+            "thanks brilliant"
+        ],
+
+        answers: [
+            "You're welcome!",
+            "Anytime!",
+            "Glad I could help!",
+            "That's what I'm here for."
+        ]
+    },
+
+
+    // ==================================================
+    // COMPLIMENT
+    // ==================================================
+
+    {
+        words: [
+            "you are smart",
+            "you are amazing",
+            "you are helpful",
+            "brilliant is smart",
+            "good job",
+            "nice job"
+        ],
+
+        answers: [
+            "Thanks! I'm getting better with every part of Project Brilliant.",
+            "I appreciate that!",
+            "Thanks! Let's keep building Brilliant."
+        ]
+    },
+
+
+    // ==================================================
+    // CONFIRMATION
+    // ==================================================
+
+    {
+        words: [
+            "okay",
+            "ok",
+            "alright",
+            "got it",
+            "understood",
+            "i understand"
+        ],
+
+        answers: [
+            "Great!",
+            "Perfect!",
+            "Awesome. What's next?",
+            "Got it!"
+        ]
+    },
+
+
+    // ==================================================
+    // CASUAL CONVERSATION
+    // ==================================================
+
+    {
+        words: [
+            "talk to me",
+            "lets talk",
+            "let's talk",
+            "can we talk",
+            "i want to talk"
+        ],
+
+        answers: [
+            "Absolutely. What's on your mind?",
+            "Sure! Pick any topic.",
+            "Of course. Let's talk!"
+        ]
+    },
+
+
+    // ==================================================
+    // GOODBYE
+    // ==================================================
+
+    {
+        words: [
+            "bye",
+            "goodbye",
+            "see you",
+            "see ya",
+            "i am leaving",
+            "im leaving"
+        ],
+
+        answers: [
+            "Bye! Come back whenever you want to talk.",
+            "See you later!",
+            "Take care! I'll be here when you return."
+        ]
     }
 
 ];
 
+
+// ======================================================
+// FIND HUMAN CONVERSATION
+// ======================================================
+
+function findConversation(text) {
+
+    const cleanText =
+        normalizeQuestion(text);
+
+
+    let bestResponse = null;
+
+    let bestScore = 0;
+
+
+    for (const pattern of conversationPatterns) {
+
+        for (const phrase of pattern.words) {
+
+            const score =
+                calculateSimilarity(
+                    cleanText,
+                    phrase
+                );
+
+
+            if (score > bestScore) {
+
+                bestScore = score;
+
+                bestResponse = pattern;
+
+            }
+
+        }
+
+    }
+
+
+    if (
+        bestResponse &&
+        bestScore >= 60
+    ) {
+
+        return randomAnswer(
+            bestResponse.answers
+        );
+
+    }
+
+
+    return null;
+
+}
 
 // ======================================================
 // FIND CONVERSATION RESPONSE
