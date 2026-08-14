@@ -813,13 +813,15 @@ const knowledge = [
     }
 
 ];
-
-
 // ======================================================
-// CONVERSATION PATTERNS
+// HUMAN CONVERSATION ENGINE
 // ======================================================
 
 const conversationPatterns = [
+
+    // --------------------------------------------------
+    // GREETINGS
+    // --------------------------------------------------
 
     {
         keywords: [
@@ -827,6 +829,7 @@ const conversationPatterns = [
             "hi",
             "hey",
             "hii",
+            "helo",
             "good morning",
             "good afternoon",
             "good evening"
@@ -834,74 +837,269 @@ const conversationPatterns = [
 
         replies: [
             "Hey! What's on your mind?",
-            "Hello! Ready to chat?",
-            "Hi! What would you like to talk about?"
+            "Hello! What would you like to talk about?",
+            "Hi! I'm ready. What's up?",
+            "Hey! How's your day going?"
         ]
     },
 
+
+    // --------------------------------------------------
+    // HOW ARE YOU
+    // --------------------------------------------------
 
     {
         keywords: [
             "how are you",
             "how r u",
             "how are u",
-            "are you okay"
+            "are you okay",
+            "how are things"
         ],
 
         replies: [
-            "I'm doing great! Thanks for asking.",
-            "I'm doing well! What should we talk about?",
-            "I'm ready to help! What are you thinking about?"
+            "I'm doing great and ready to chat!",
+            "I'm doing well! What's on your mind?",
+            "I'm ready to help. What should we talk about?"
         ]
     },
 
+
+    // --------------------------------------------------
+    // BORED
+    // --------------------------------------------------
 
     {
         keywords: [
             "im bored",
             "i am bored",
             "so bored",
-            "nothing to do"
+            "nothing to do",
+            "bored"
         ],
 
         replies: [
-            "Boredom detected! Want a brain teaser, fact, joke or challenge?",
-            "Let's fix that! Give me a random topic and I'll make it interesting.",
-            "How about a challenge? Ask me something difficult."
+            "Boredom detected! Want a brain teaser, interesting fact, joke or challenge?",
+            "Let's fix that. Pick one: quiz, riddle, fact or challenge.",
+            "How about a random challenge? Ask me something difficult!"
         ]
     },
 
+
+    // --------------------------------------------------
+    // HAPPY
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "im happy",
+            "i am happy",
+            "feeling happy",
+            "im so happy",
+            "i am so happy"
+        ],
+
+        replies: [
+            "That's great! What's making you happy?",
+            "Awesome! Tell me what happened.",
+            "Nice! I want to hear about it."
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // EXCITED
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "im excited",
+            "i am excited",
+            "so excited",
+            "feeling excited"
+        ],
+
+        replies: [
+            "That's awesome! What are you excited about?",
+            "I can tell! What's happening?",
+            "Nice! Tell me what you're excited about."
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // TIRED
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "im tired",
+            "i am tired",
+            "feeling tired",
+            "so tired"
+        ],
+
+        replies: [
+            "Sounds like you could use a little break. Want to chat about something relaxing?",
+            "Take things one step at a time. What made you tired?",
+            "Sounds like you've had a long day."
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // CONFUSED
+    // --------------------------------------------------
 
     {
         keywords: [
             "im confused",
             "i am confused",
             "i dont understand",
-            "i don't understand"
+            "i don't understand",
+            "confused"
         ],
 
         replies: [
-            "No problem. Tell me the exact part you're confused about.",
-            "Let's break it down into smaller pieces. What part is confusing?",
-            "That's okay! Give me the question and I'll explain it simply."
+            "No problem. Tell me exactly which part is confusing.",
+            "Let's break it down step by step.",
+            "That's okay. Give me the question and I'll explain it simply."
         ]
     },
 
+
+    // --------------------------------------------------
+    // SAD / HAVING A BAD DAY
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "im sad",
+            "i am sad",
+            "feeling sad",
+            "bad day",
+            "terrible day",
+            "rough day"
+        ],
+
+        replies: [
+            "I'm sorry you're having a rough day. Want to talk about what's bothering you?",
+            "That doesn't sound like a great day. I'm here to listen.",
+            "Sometimes a bad day can really drain you. Want to tell me about it?"
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // ANGRY
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "im angry",
+            "i am angry",
+            "im mad",
+            "i am mad",
+            "feeling angry"
+        ],
+
+        replies: [
+            "Sounds like something really annoyed you. What happened?",
+            "I hear you. Want to tell me what made you angry?",
+            "Take a moment. If you want, you can tell me what happened."
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // SURPRISED
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "no way",
+            "really",
+            "really?",
+            "seriously",
+            "seriously?",
+            "wow",
+            "woah"
+        ],
+
+        replies: [
+            "Yep! Pretty interesting, right?",
+            "I know, right? There's a lot to discover.",
+            "Surprising, isn't it?"
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // INTEREST
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "thats interesting",
+            "that's interesting",
+            "interesting",
+            "very interesting",
+            "that is interesting"
+        ],
+
+        replies: [
+            "Glad you found it interesting!",
+            "There's actually a lot more to that topic.",
+            "Exactly! Want to explore it further?"
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // COOL
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "cool",
+            "thats cool",
+            "that's cool",
+            "pretty cool",
+            "awesome"
+        ],
+
+        replies: [
+            "Glad you think so!",
+            "Right? Science and technology can be pretty amazing.",
+            "Absolutely!"
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // THANK YOU
+    // --------------------------------------------------
 
     {
         keywords: [
             "thank you",
             "thanks",
-            "thank u"
+            "thank u",
+            "thx"
         ],
 
         replies: [
             "You're welcome!",
             "Anytime!",
-            "Glad I could help!"
+            "Glad I could help!",
+            "Of course!"
         ]
     },
 
+
+    // --------------------------------------------------
+    // PRAISE
+    // --------------------------------------------------
 
     {
         keywords: [
@@ -910,34 +1108,169 @@ const conversationPatterns = [
             "you are awesome",
             "you're awesome",
             "good job",
-            "well done"
+            "well done",
+            "you are great"
         ],
 
         replies: [
-            "Thanks!",
-            "I appreciate that!",
-            "Thank you!"
+            "Thanks! I appreciate that.",
+            "Thank you!",
+            "Glad I'm helping!"
         ]
     },
 
+
+    // --------------------------------------------------
+    // DON'T KNOW
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "i dont know",
+            "i don't know",
+            "idk",
+            "not sure",
+            "i am not sure",
+            "im not sure"
+        ],
+
+        replies: [
+            "That's okay. We can figure it out together.",
+            "No problem. We can start with what you do know.",
+            "That's completely fine. Want me to explain the basics?"
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // OKAY
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "okay",
+            "ok",
+            "alright",
+            "fine",
+            "got it",
+            "i understand"
+        ],
+
+        replies: [
+            "Great!",
+            "Perfect!",
+            "Awesome. What's next?",
+            "Got it!"
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // AGREEMENT
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "yes",
+            "yeah",
+            "yep",
+            "yup",
+            "sure",
+            "of course"
+        ],
+
+        replies: [
+            "Great!",
+            "Awesome!",
+            "Perfect!",
+            "Let's go!"
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // LAUGHTER
+    // --------------------------------------------------
 
     {
         keywords: [
             "lol",
             "lmao",
             "haha",
-            "hahaha"
+            "hahaha",
+            "😂"
         ],
 
         replies: [
-            "Glad you're enjoying it!",
             "Haha!",
+            "Glad you're enjoying it!",
             "That made me smile."
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // SOMETHING INTERESTING
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "tell me something interesting",
+            "interesting fact",
+            "give me a fact",
+            "tell me a fact",
+            "random fact"
+        ],
+
+        replies: [
+            "Here's one: a day on Venus is longer than its year.",
+            "Here's an interesting one: octopuses have three hearts.",
+            "Fun fact: lightning can heat the surrounding air to extremely high temperatures."
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // WHAT DO YOU THINK
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "what do you think",
+            "what's your opinion",
+            "whats your opinion",
+            "your opinion"
+        ],
+
+        replies: [
+            "I can give you a reasoned perspective. What topic are you thinking about?",
+            "It depends on the topic. Tell me what you're deciding between.",
+            "Interesting question. Give me the context and I'll think it through with you."
+        ]
+    },
+
+
+    // --------------------------------------------------
+    // TALK
+    // --------------------------------------------------
+
+    {
+        keywords: [
+            "talk to me",
+            "lets talk",
+            "let's talk",
+            "can we talk",
+            "chat with me"
+        ],
+
+        replies: [
+            "Absolutely. Pick any topic!",
+            "Sure! What are you thinking about?",
+            "Of course. Let's talk!"
         ]
     }
 
 ];
-
 
 // ======================================================
 // SEARCH KNOWLEDGE
