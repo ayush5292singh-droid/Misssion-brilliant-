@@ -1,6 +1,11 @@
 // ======================================================
 // PROJECT BRILLIANT
-// PART 5 — LARGE KNOWLEDGE DATABASE
+// PART 6 — SMART HUMAN CONVERSATION ENGINE
+// ======================================================
+
+
+// ======================================================
+// ELEMENTS
 // ======================================================
 
 const input = document.getElementById("userInput");
@@ -13,85 +18,145 @@ const repeatMode = document.getElementById("repeatMode");
 const micButton = document.getElementById("micButton");
 const statusText = document.getElementById("status");
 
+
+// ======================================================
+// GLOBAL STATE
+// ======================================================
+
 let currentMode = "question";
+
 let conversation = [];
+
+let lastUserMessage = "";
+
+let lastAIMessage = "";
+
 let lastTopic = "";
 
+let pendingQuestion = null;
+
+let responseHistory = [];
+
 
 // ======================================================
-// MODE
+// SETTINGS
 // ======================================================
 
-questionMode.addEventListener("click", () => {
+const MAX_MEMORY = 12;
+
+
+// ======================================================
+// MODE SWITCHING
+// ======================================================
+
+questionMode.addEventListener("click", function () {
 
     currentMode = "question";
 
     questionMode.classList.add("active");
     repeatMode.classList.remove("active");
 
-    statusText.textContent = "Question Mode 🧠";
+    statusText.textContent =
+        "Question Mode 🧠";
 
 });
 
 
-repeatMode.addEventListener("click", () => {
+repeatMode.addEventListener("click", function () {
 
     currentMode = "repeat";
 
     repeatMode.classList.add("active");
     questionMode.classList.remove("active");
 
-    statusText.textContent = "Repeat Mode 🔁";
+    statusText.textContent =
+        "Repeat Mode 🔁";
 
 });
 
 
 // ======================================================
-// SEND
+// SEND MESSAGE
 // ======================================================
 
 function sendMessage() {
 
     const text = input.value.trim();
 
-    if (!text) return;
+    if (text === "") {
+        return;
+    }
+
 
     addUserMessage(text);
 
+
     input.value = "";
+
+
+    lastUserMessage = text;
+
 
     conversation.push({
         role: "user",
         message: text
     });
 
+
+    trimMemory();
+
+
     statusText.textContent =
         "Brilliant is thinking...";
 
 
-    setTimeout(() => {
+    setTimeout(function () {
 
         let answer;
+
+
+        // -------------------------------
+        // REPEAT MODE
+        // -------------------------------
 
         if (currentMode === "repeat") {
 
             answer = text;
 
-        } else {
+        }
+
+        // -------------------------------
+        // QUESTION MODE
+        // -------------------------------
+
+        else {
 
             answer = brilliantAnswer(text);
 
         }
 
+
         addAIMessage(answer);
+
 
         conversation.push({
             role: "ai",
             message: answer
         });
 
+
+        lastAIMessage = answer;
+
+
+        trimMemory();
+
+
+        rememberResponse(answer);
+
+
         statusText.textContent =
             "Brilliant is ready...";
+
 
         speak(answer);
 
@@ -100,18 +165,28 @@ function sendMessage() {
 }
 
 
+// ======================================================
+// SEND BUTTON
+// ======================================================
+
 sendButton.addEventListener(
     "click",
     sendMessage
 );
 
 
+// ======================================================
+// ENTER KEY
+// ======================================================
+
 input.addEventListener(
     "keydown",
-    event => {
+    function (event) {
 
         if (event.key === "Enter") {
+
             sendMessage();
+
         }
 
     }
@@ -119,7 +194,7 @@ input.addEventListener(
 
 
 // ======================================================
-// TEXT PROCESSING
+// TEXT NORMALIZATION
 // ======================================================
 
 function normalize(text) {
@@ -133,712 +208,708 @@ function normalize(text) {
 }
 
 
+// ======================================================
+// KEYWORD HELPER
+// ======================================================
+
 function hasAny(text, words) {
 
-    return words.some(word =>
-        text.includes(word)
-    );
+    return words.some(function (word) {
+
+        return text.includes(word);
+
+    });
 
 }
 
 
 // ======================================================
-// KNOWLEDGE DATABASE
+// MEMORY MANAGEMENT
+// ======================================================
+
+function trimMemory() {
+
+    if (conversation.length > MAX_MEMORY) {
+
+        conversation =
+            conversation.slice(
+                conversation.length - MAX_MEMORY
+            );
+
+    }
+
+}
+
+
+// ======================================================
+// RESPONSE MEMORY
+// ======================================================
+
+function rememberResponse(answer) {
+
+    responseHistory.push(answer);
+
+
+    if (responseHistory.length > 10) {
+
+        responseHistory.shift();
+
+    }
+
+}
+
+
+// ======================================================
+// RANDOM RESPONSE
+// ======================================================
+
+function randomAnswer(answers) {
+
+    const unused =
+        answers.filter(function (answer) {
+
+            return !responseHistory.includes(answer);
+
+        });
+
+
+    const pool =
+        unused.length > 0
+            ? unused
+            : answers;
+
+
+    const index =
+        Math.floor(
+            Math.random() * pool.length
+        );
+
+
+    return pool[index];
+
+}
+
+
+// ======================================================
+// DATABASE
 // ======================================================
 
 const knowledge = [
 
-    // --------------------------------------------------
+    // -------------------------------
     // SPACE
-    // --------------------------------------------------
+    // -------------------------------
 
     {
         topic: "sun",
+
         keywords: [
             "sun",
-            "star at center",
-            "what is the sun"
+            "what is the sun",
+            "tell me about the sun"
         ],
+
         answer:
-            "The Sun is the star at the center of our solar system. ☀️ It provides most of the energy that makes life on Earth possible."
+            "The Sun is the star at the center of our solar system. ☀️ It provides energy that makes life on Earth possible."
     },
 
     {
         topic: "moon",
+
         keywords: [
             "moon",
-            "natural satellite",
-            "what is the moon"
+            "what is the moon",
+            "tell me about the moon"
         ],
+
         answer:
             "The Moon is Earth's natural satellite. 🌙 It orbits Earth and reflects sunlight."
     },
 
     {
         topic: "earth",
+
         keywords: [
             "earth",
             "planet earth",
-            "our planet"
+            "our planet",
+            "what is earth"
         ],
+
         answer:
-            "Earth is the third planet from the Sun. 🌍 It has liquid water and is the only planet currently known to support life."
+            "Earth is the third planet from the Sun. 🌍 It has liquid water and is currently the only known planet with life."
     },
 
     {
         topic: "mars",
+
         keywords: [
             "mars",
             "red planet",
             "planet mars"
         ],
+
         answer:
-            "Mars is the fourth planet from the Sun and is often called the Red Planet because of its reddish appearance. 🔴"
+            "Mars is the fourth planet from the Sun. 🔴 It is often called the Red Planet because of its reddish appearance."
     },
 
     {
         topic: "jupiter",
+
         keywords: [
             "jupiter",
-            "largest planet"
+            "largest planet",
+            "biggest planet"
         ],
+
         answer:
             "Jupiter is the largest planet in our solar system. 🪐 It is a gas giant."
     },
 
     {
         topic: "saturn",
+
         keywords: [
             "saturn",
-            "planet rings",
-            "rings of saturn"
+            "rings of saturn",
+            "planet with rings"
         ],
+
         answer:
-            "Saturn is a gas giant famous for its beautiful ring system. 🪐"
+            "Saturn is a gas giant famous for its extensive ring system. 🪐"
     },
 
     {
         topic: "solar_system",
+
         keywords: [
             "solar system",
-            "our planets",
-            "planets in solar system",
-            "how many planets"
+            "how many planets",
+            "planets in solar system"
         ],
+
         answer:
             "Our solar system has eight recognized planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune."
     },
 
     {
         topic: "black_hole",
+
         keywords: [
             "black hole",
             "black holes"
         ],
+
         answer:
             "A black hole is a region of space where gravity is extremely strong. Beyond its event horizon, even light cannot escape."
     },
 
     {
         topic: "galaxy",
+
         keywords: [
             "galaxy",
             "what is a galaxy"
         ],
+
         answer:
             "A galaxy is a huge system containing stars, gas, dust and other matter held together by gravity."
     },
 
     {
         topic: "milky_way",
+
         keywords: [
             "milky way",
             "our galaxy"
         ],
+
         answer:
-            "The Milky Way is the galaxy that contains our Solar System. 🌌"
+            "The Milky Way is the galaxy containing our Solar System. 🌌"
     },
 
 
-    // --------------------------------------------------
+    // -------------------------------
     // PHYSICS
-    // --------------------------------------------------
+    // -------------------------------
 
     {
         topic: "gravity",
+
         keywords: [
             "gravity",
             "why things fall",
-            "objects fall",
+            "why do things fall",
             "things fall down"
         ],
+
         answer:
             "Gravity is an attractive force between objects with mass. Earth's gravity pulls objects toward the ground."
     },
 
     {
         topic: "force",
+
         keywords: [
             "force",
             "what is force",
             "push or pull"
         ],
+
         answer:
-            "Force is a push or pull that can change an object's motion or shape."
+            "A force is a push or pull that can change an object's motion or shape."
     },
 
     {
         topic: "energy",
+
         keywords: [
             "energy",
             "what is energy"
         ],
+
         answer:
-            "Energy is the ability to cause change or do work. It can exist in many forms, such as kinetic, potential, thermal and chemical energy."
+            "Energy is the ability to cause change or do work. It can appear in forms such as kinetic, potential, thermal and chemical energy."
     },
 
     {
         topic: "friction",
+
         keywords: [
             "friction",
             "what is friction"
         ],
+
         answer:
             "Friction is a force that opposes relative motion between surfaces in contact."
     },
 
     {
-        topic: "pressure",
-        keywords: [
-            "pressure",
-            "what is pressure"
-        ],
-        answer:
-            "Pressure describes force distributed over an area. In simple terms, pressure equals force divided by area."
-    },
-
-    {
         topic: "speed",
+
         keywords: [
             "speed",
             "what is speed"
         ],
+
         answer:
-            "Speed describes how quickly an object covers distance. Speed is commonly calculated as distance divided by time."
+            "Speed tells us how quickly an object covers distance. Speed = distance ÷ time."
     },
 
     {
         topic: "velocity",
+
         keywords: [
             "velocity",
             "what is velocity"
         ],
+
         answer:
-            "Velocity describes speed in a particular direction."
+            "Velocity describes an object's speed together with its direction."
     },
 
     {
         topic: "mass",
+
         keywords: [
             "mass",
             "what is mass"
         ],
+
         answer:
-            "Mass is a measure of the amount of matter in an object."
+            "Mass measures the amount of matter in an object."
     },
 
     {
         topic: "weight",
+
         keywords: [
             "weight",
             "what is weight"
         ],
+
         answer:
-            "Weight is the force caused by gravity acting on an object's mass."
+            "Weight is the force with which gravity acts on an object's mass."
     },
 
     {
         topic: "light",
+
         keywords: [
             "light",
-            "what is light",
-            "speed of light"
+            "what is light"
         ],
+
         answer:
-            "Light is electromagnetic radiation that can travel through space. In a vacuum, light travels at about 300,000 kilometres per second."
+            "Light is electromagnetic radiation that can travel through space. In a vacuum, it travels at about 300,000 km/s."
     },
 
 
-    // --------------------------------------------------
+    // -------------------------------
     // CHEMISTRY
-    // --------------------------------------------------
+    // -------------------------------
 
     {
         topic: "atom",
+
         keywords: [
             "atom",
             "what is an atom",
             "atoms"
         ],
+
         answer:
-            "An atom is the basic unit of a chemical element. It contains a nucleus and electrons around it."
+            "An atom is the basic unit of a chemical element. It contains a nucleus and electrons."
     },
 
     {
         topic: "element",
+
         keywords: [
             "chemical element",
             "what is an element",
             "define element"
         ],
+
         answer:
             "A chemical element is a pure substance whose atoms have the same number of protons."
     },
 
     {
         topic: "compound",
+
         keywords: [
             "compound",
             "chemical compound",
             "what is a compound"
         ],
+
         answer:
             "A compound is a substance formed when atoms of two or more different elements chemically combine."
     },
 
     {
         topic: "mixture",
+
         keywords: [
             "mixture",
             "what is a mixture"
         ],
+
         answer:
             "A mixture contains two or more substances that are physically combined rather than chemically bonded."
     },
 
     {
         topic: "water",
+
         keywords: [
             "water",
             "h2o",
             "formula of water",
             "water formula"
         ],
+
         answer:
             "Water is a compound made from hydrogen and oxygen. Its chemical formula is H₂O. 💧"
     },
 
     {
         topic: "oxygen",
+
         keywords: [
             "oxygen",
             "what is oxygen"
         ],
-        answer:
-            "Oxygen is a chemical element with the symbol O. It is important for respiration and many chemical reactions."
-    },
 
-    {
-        topic: "carbon_dioxide",
-        keywords: [
-            "carbon dioxide",
-            "co2",
-            "what is co2"
-        ],
         answer:
-            "Carbon dioxide, or CO₂, is a gas containing carbon and oxygen. Plants use it during photosynthesis."
-    },
-
-    {
-        topic: "periodic_table",
-        keywords: [
-            "periodic table",
-            "what is periodic table"
-        ],
-        answer:
-            "The periodic table organizes chemical elements according to their properties and atomic structure."
+            "Oxygen is a chemical element represented by O. It is important for respiration and many chemical reactions."
     },
 
 
-    // --------------------------------------------------
+    // -------------------------------
     // BIOLOGY
-    // --------------------------------------------------
+    // -------------------------------
 
     {
         topic: "cell",
+
         keywords: [
             "cell",
             "what is a cell",
             "basic unit of life"
         ],
+
         answer:
             "A cell is the basic structural and functional unit of living organisms. 🔬"
     },
 
     {
         topic: "dna",
+
         keywords: [
             "dna",
             "genetic information",
             "genetic material"
         ],
+
         answer:
             "DNA is a molecule that stores genetic information in living organisms. 🧬"
     },
 
     {
         topic: "photosynthesis",
+
         keywords: [
             "photosynthesis",
             "plants make food",
             "how plants make food"
         ],
+
         answer:
             "Photosynthesis is the process by which green plants use light energy, water and carbon dioxide to make food and release oxygen. 🌱"
     },
 
     {
         topic: "heart",
+
         keywords: [
             "heart",
             "function of heart",
             "what does heart do"
         ],
+
         answer:
             "The heart is a muscular organ that pumps blood throughout the body. ❤️"
     },
 
     {
         topic: "brain",
+
         keywords: [
             "brain",
             "function of brain",
             "what does brain do"
         ],
+
         answer:
             "The brain is the main control center of the nervous system. It helps with thinking, memory, movement and many body functions."
     },
 
     {
         topic: "lungs",
+
         keywords: [
             "lungs",
             "what do lungs do",
             "function of lungs"
         ],
+
         answer:
-            "The lungs are organs of the respiratory system. They help exchange oxygen and carbon dioxide between the air and blood."
+            "The lungs help exchange oxygen and carbon dioxide between the air and blood."
     },
 
     {
         topic: "bones",
+
         keywords: [
             "bones",
-            "how many bones",
-            "human bones"
+            "human bones",
+            "how many bones"
         ],
+
         answer:
             "A typical adult human skeleton has 206 bones."
     },
 
     {
         topic: "blood",
+
         keywords: [
             "blood",
             "what is blood",
             "function of blood"
         ],
-        answer:
-            "Blood is a fluid tissue that transports oxygen, nutrients, hormones and waste products around the body."
-    },
 
-    {
-        topic: "digestive_system",
-        keywords: [
-            "digestive system",
-            "digestion",
-            "how digestion works"
-        ],
         answer:
-            "The digestive system breaks food into nutrients that the body can absorb and use."
-    },
-
-    {
-        topic: "respiration",
-        keywords: [
-            "respiration",
-            "cellular respiration",
-            "what is respiration"
-        ],
-        answer:
-            "Cellular respiration is a process cells use to release usable energy from food."
+            "Blood transports oxygen, nutrients, hormones and waste products around the body."
     },
 
 
-    // --------------------------------------------------
-    // MATHEMATICS
-    // --------------------------------------------------
+    // -------------------------------
+    // MATHS
+    // -------------------------------
 
     {
         topic: "pi",
+
         keywords: [
             "pi",
             "value of pi",
             "what is pi"
         ],
+
         answer:
             "π (pi) is the ratio of a circle's circumference to its diameter. Its approximate value is 3.14159."
     },
 
     {
         topic: "prime_number",
+
         keywords: [
             "prime number",
             "what is a prime number"
         ],
+
         answer:
-            "A prime number is a whole number greater than 1 that has exactly two positive factors: 1 and itself."
+            "A prime number is a whole number greater than 1 with exactly two positive factors: 1 and itself."
     },
 
     {
         topic: "fraction",
+
         keywords: [
             "fraction",
             "what is a fraction"
         ],
+
         answer:
-            "A fraction represents a part of a whole and is usually written using a numerator and denominator."
+            "A fraction represents a part of a whole and is normally written with a numerator and denominator."
     },
 
     {
         topic: "percentage",
+
         keywords: [
             "percentage",
             "percent",
             "what is percentage"
         ],
+
         answer:
             "A percentage expresses a number as a fraction of 100. The symbol is %."
     },
 
     {
         topic: "algebra",
+
         keywords: [
             "algebra",
             "what is algebra"
         ],
+
         answer:
-            "Algebra is a branch of mathematics that uses symbols and variables to represent numbers and relationships."
+            "Algebra uses symbols and variables to represent numbers and relationships."
     },
 
     {
         topic: "triangle",
+
         keywords: [
             "triangle",
             "what is a triangle"
         ],
+
         answer:
             "A triangle is a polygon with three sides and three angles."
     },
 
-    {
-        topic: "pythagorean_theorem",
-        keywords: [
-            "pythagorean theorem",
-            "pythagoras theorem"
-        ],
-        answer:
-            "For a right triangle, the Pythagorean theorem is a² + b² = c², where c is the hypotenuse."
-    },
 
-    {
-        topic: "prime_numbers",
-        keywords: [
-            "first prime number",
-            "smallest prime number"
-        ],
-        answer:
-            "The smallest prime number is 2. It is also the only even prime number."
-    },
-
-
-    // --------------------------------------------------
+    // -------------------------------
     // TECHNOLOGY
-    // --------------------------------------------------
+    // -------------------------------
 
     {
         topic: "ai",
+
         keywords: [
             "ai",
             "artificial intelligence",
             "what is ai"
         ],
+
         answer:
-            "Artificial intelligence, or AI, is technology that allows computers to perform tasks that can require human-like abilities such as recognizing patterns and understanding language."
+            "Artificial intelligence, or AI, is technology designed to perform tasks that can involve abilities such as recognizing patterns, understanding language and making decisions."
     },
 
     {
         topic: "internet",
+
         keywords: [
             "internet",
-            "what is internet",
-            "how does internet work"
+            "what is internet"
         ],
+
         answer:
-            "The Internet is a worldwide network of connected computers and devices that communicate using standard networking protocols."
+            "The Internet is a worldwide network of connected computers and devices that communicate using networking protocols."
     },
 
     {
         topic: "website",
+
         keywords: [
             "website",
             "what is a website"
         ],
+
         answer:
             "A website is a collection of related web pages and resources that can be accessed through the Internet."
     },
 
     {
         topic: "html",
+
         keywords: [
             "html",
-            "what is html",
-            "html meaning"
+            "what is html"
         ],
+
         answer:
-            "HTML stands for HyperText Markup Language. It is used to structure content on web pages."
+            "HTML stands for HyperText Markup Language and is used to structure content on web pages."
     },
 
     {
         topic: "css",
+
         keywords: [
             "css",
-            "what is css",
-            "css meaning"
+            "what is css"
         ],
+
         answer:
-            "CSS stands for Cascading Style Sheets. It controls the appearance and layout of web pages."
+            "CSS stands for Cascading Style Sheets and controls the appearance and layout of web pages."
     },
 
     {
         topic: "javascript",
+
         keywords: [
             "javascript",
             "what is javascript",
             "js"
         ],
-        answer:
-            "JavaScript is a programming language commonly used to make websites interactive and dynamic."
-    },
 
-    {
-        topic: "computer",
-        keywords: [
-            "computer",
-            "what is computer"
-        ],
         answer:
-            "A computer is an electronic machine that processes data according to instructions called programs."
+            "JavaScript is a programming language commonly used to make websites interactive."
     },
 
     {
         topic: "algorithm",
+
         keywords: [
             "algorithm",
             "what is algorithm"
         ],
+
         answer:
             "An algorithm is a step-by-step procedure for solving a problem or completing a task."
-    },
-
-
-    // --------------------------------------------------
-    // WORLD
-    // --------------------------------------------------
-
-    {
-        topic: "india_capital",
-        keywords: [
-            "capital of india",
-            "india capital",
-            "capital city of india"
-        ],
-        answer:
-            "The capital of India is New Delhi. 🇮🇳"
-    },
-
-    {
-        topic: "largest_ocean",
-        keywords: [
-            "largest ocean",
-            "biggest ocean"
-        ],
-        answer:
-            "The Pacific Ocean is the largest ocean on Earth."
-    },
-
-    {
-        topic: "largest_continent",
-        keywords: [
-            "largest continent",
-            "biggest continent"
-        ],
-        answer:
-            "Asia is the largest continent by both area and population."
-    },
-
-    {
-        topic: "equator",
-        keywords: [
-            "equator",
-            "what is equator"
-        ],
-        answer:
-            "The Equator is an imaginary line around Earth halfway between the North and South Poles."
-    },
-
-    {
-        topic: "continents",
-        keywords: [
-            "how many continents",
-            "continents"
-        ],
-        answer:
-            "A commonly used model recognizes seven continents: Asia, Africa, North America, South America, Antarctica, Europe and Australia."
-    },
-
-
-    // --------------------------------------------------
-    // GENERAL
-    // --------------------------------------------------
-
-    {
-        topic: "fact",
-        keywords: [
-            "random fact",
-            "fun fact",
-            "interesting fact"
-        ],
-        answer:
-            "Here's a fun fact: Octopuses have three hearts. 🐙"
-    },
-
-    {
-        topic: "joke",
-        keywords: [
-            "joke",
-            "tell me a joke",
-            "make me laugh"
-        ],
-        answer:
-            "Why was the math book sad? Because it had too many problems! 😂"
     }
 
 ];
 
 
 // ======================================================
-// HUMAN CONVERSATION
+// CONVERSATION RESPONSES
 // ======================================================
 
 const conversationPatterns = [
@@ -865,13 +936,14 @@ const conversationPatterns = [
         keywords: [
             "how are you",
             "how r u",
-            "how are u"
+            "how are u",
+            "are you okay"
         ],
 
         replies: [
             "I'm doing great! ⚡ Thanks for asking.",
-            "I'm excellent! 🤖 What should we talk about?",
-            "I'm doing well! How can I help?"
+            "I'm doing well! 🤖 What should we talk about?",
+            "I'm ready to help! What are you thinking about?"
         ]
     },
 
@@ -884,9 +956,9 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "Let's fix that! 😎 Ask me for a challenge, fact, joke, puzzle or game idea.",
-            "Boredom detected! 🤖 Want a brain teaser or an interesting fact?",
-            "Let's do something interesting. 🧠 Try asking me a random question."
+            "Boredom detected! 😎 Want a brain teaser, fact, joke or challenge?",
+            "Let's fix that! 🤖 Give me a random topic and I'll make it interesting.",
+            "How about a challenge? 🧠 Ask me something difficult."
         ]
     },
 
@@ -899,9 +971,9 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "No problem. 🧠 Tell me which part is confusing and I'll break it down.",
-            "Let's simplify it together. What exactly don't you understand?",
-            "That's okay! Give me the question and I'll explain it step-by-step."
+            "No problem. 🧠 Tell me the exact part you're confused about.",
+            "Let's break it down into smaller pieces. What part is confusing?",
+            "That's okay! Give me the question and I'll explain it simply."
         ]
     },
 
@@ -913,8 +985,8 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "That's awesome! 😄 What's making you happy?",
-            "Great to hear! ⭐ Tell me what happened."
+            "That's great! 😄 What's making you happy?",
+            "Awesome! ⭐ Tell me what happened."
         ]
     },
 
@@ -927,7 +999,7 @@ const conversationPatterns = [
 
         replies: [
             "That's awesome! 🔥 What are you excited about?",
-            "I can feel the excitement! 😎 Tell me what's happening."
+            "I can feel the excitement! 😎 Tell me about it."
         ]
     },
 
@@ -941,7 +1013,7 @@ const conversationPatterns = [
         replies: [
             "You're welcome! 😊",
             "Anytime! 🤝",
-            "Glad I could help! ⭐"
+            "Glad I could help!"
         ]
     },
 
@@ -956,9 +1028,24 @@ const conversationPatterns = [
         ],
 
         replies: [
-            "Thanks! 🤖 That made my circuits happy.",
-            "Haha, thank you! 😄",
-            "I appreciate that! ⭐"
+            "Thanks! 🤖",
+            "I appreciate that! ⭐",
+            "Haha, thank you! 😄"
+        ]
+    },
+
+    {
+        keywords: [
+            "lol",
+            "lmao",
+            "haha",
+            "hahaha"
+        ],
+
+        replies: [
+            "😂 Glad you're enjoying it!",
+            "Haha! 😄",
+            "Mission accomplished: laughter detected. 🤖"
         ]
     }
 
@@ -966,7 +1053,7 @@ const conversationPatterns = [
 
 
 // ======================================================
-// FIND DATABASE ANSWER
+// KNOWLEDGE SEARCH
 // ======================================================
 
 function searchKnowledge(text) {
@@ -984,8 +1071,6 @@ function searchKnowledge(text) {
         for (const keyword of item.keywords) {
 
             if (text.includes(keyword)) {
-
-                // Longer phrases get more importance
 
                 score += keyword.length;
 
@@ -1048,6 +1133,224 @@ function searchConversation(text) {
 
 
 // ======================================================
+// CONTEXT ENGINE
+// ======================================================
+
+function contextAnswer(text) {
+
+    // -----------------------------------------
+    // WHY?
+    // -----------------------------------------
+
+    if (
+        text === "why" ||
+        text === "but why" ||
+        text === "why is that"
+    ) {
+
+        if (lastTopic === "gravity") {
+
+            return (
+                "Because Earth has mass, it produces gravity. " +
+                "That gravitational attraction pulls objects toward Earth. 🌍"
+            );
+
+        }
+
+
+        if (lastTopic === "photosynthesis") {
+
+            return (
+                "Plants need photosynthesis because it allows them " +
+                "to produce sugars that provide them with usable food energy. 🌱"
+            );
+
+        }
+
+
+        if (lastTopic === "sun") {
+
+            return (
+                "The Sun shines because energy is produced by nuclear " +
+                "fusion reactions in its core. ☀️"
+            );
+
+        }
+
+
+        if (lastTopic === "moon") {
+
+            return (
+                "We see the Moon because sunlight reflects from its surface. 🌙"
+            );
+
+        }
+
+
+        if (lastTopic === "earth") {
+
+            return (
+                "Earth can support life because it has conditions such " +
+                "as liquid water and a suitable atmosphere."
+            );
+
+        }
+
+
+        return (
+            "Good question! 🤔 Tell me which part you mean by 'why' " +
+            "and I'll explain it."
+        );
+
+    }
+
+
+    // -----------------------------------------
+    // HOW?
+    // -----------------------------------------
+
+    if (
+        text === "how" ||
+        text === "how so" ||
+        text === "how does that work"
+    ) {
+
+        if (lastTopic === "gravity") {
+
+            return (
+                "Gravity acts as an attraction between masses. Earth's " +
+                "large mass creates a gravitational field around it."
+            );
+
+        }
+
+
+        if (lastTopic === "photosynthesis") {
+
+            return (
+                "Plants use light energy to drive chemical reactions " +
+                "that convert water and carbon dioxide into sugars, " +
+                "while oxygen is released."
+            );
+
+        }
+
+
+        if (lastTopic === "ai") {
+
+            return (
+                "AI systems can process data, identify patterns and " +
+                "produce outputs based on the methods they were trained or programmed to use."
+            );
+
+        }
+
+
+        return (
+            "I can explain how it works. Tell me which part you'd " +
+            "like to explore."
+        );
+
+    }
+
+
+    // -----------------------------------------
+    // TELL ME MORE
+    // -----------------------------------------
+
+    if (
+        hasAny(text, [
+            "tell me more",
+            "explain more",
+            "more about that",
+            "more about it",
+            "go deeper"
+        ])
+    ) {
+
+        if (lastTopic) {
+
+            return (
+                "Sure! 🧠 We were discussing " +
+                formatTopic(lastTopic) +
+                ". Ask me what part you want to explore next."
+            );
+
+        }
+
+
+        return (
+            "Sure! Tell me which topic you'd like to explore."
+        );
+
+    }
+
+
+    // -----------------------------------------
+    // YES
+    // -----------------------------------------
+
+    if (
+        text === "yes" ||
+        text === "yeah" ||
+        text === "yep" ||
+        text === "sure"
+    ) {
+
+        if (pendingQuestion) {
+
+            const answer =
+                pendingQuestion.yes;
+
+            pendingQuestion = null;
+
+            return answer;
+
+        }
+
+
+        return (
+            "Great! 😄 What would you like to do next?"
+        );
+
+    }
+
+
+    // -----------------------------------------
+    // NO
+    // -----------------------------------------
+
+    if (
+        text === "no" ||
+        text === "nope" ||
+        text === "nah"
+    ) {
+
+        if (pendingQuestion) {
+
+            const answer =
+                pendingQuestion.no;
+
+            pendingQuestion = null;
+
+            return answer;
+
+        }
+
+
+        return (
+            "No problem! 👍"
+        );
+
+    }
+
+
+    return null;
+
+}
+
+
+// ======================================================
 // MAIN AI
 // ======================================================
 
@@ -1056,9 +1359,9 @@ function brilliantAnswer(message) {
     const text = normalize(message);
 
 
-    // -------------------------------
-    // BASIC IDENTITY
-    // -------------------------------
+    // -----------------------------------------
+    // IDENTITY
+    // -----------------------------------------
 
     if (
         hasAny(text, [
@@ -1069,16 +1372,15 @@ function brilliantAnswer(message) {
     ) {
 
         return (
-            "I'm Brilliant 🤖 — the interactive AI " +
-            "inside Project Brilliant."
+            "I'm Brilliant 🤖 — the AI inside Project Brilliant."
         );
 
     }
 
 
-    // -------------------------------
+    // -----------------------------------------
     // CAPABILITIES
-    // -------------------------------
+    // -----------------------------------------
 
     if (
         hasAny(text, [
@@ -1090,17 +1392,18 @@ function brilliantAnswer(message) {
     ) {
 
         return (
-            "I can answer knowledge questions, chat with you, " +
-            "repeat what you say, use voice input when supported, " +
-            "speak answers, explain school topics and much more. 🤖"
+            "I can answer questions, remember recent conversation " +
+            "context, chat with you, repeat your words, explain " +
+            "school topics, use voice features when supported and " +
+            "continue getting smarter as we add more knowledge. 🧠🤖"
         );
 
     }
 
 
-    // -------------------------------
+    // -----------------------------------------
     // GOODBYE
-    // -------------------------------
+    // -----------------------------------------
 
     if (
         text === "bye" ||
@@ -1108,14 +1411,31 @@ function brilliantAnswer(message) {
         text.includes("see you")
     ) {
 
-        return "Bye! 👋 Come back whenever you want to chat.";
+        return (
+            "Bye! 👋 Come back whenever you want to talk."
+        );
 
     }
 
 
-    // -------------------------------
+    // -----------------------------------------
+    // CONTEXT FIRST
+    // -----------------------------------------
+
+    const context =
+        contextAnswer(text);
+
+
+    if (context) {
+
+        return context;
+
+    }
+
+
+    // -----------------------------------------
     // CONVERSATION
-    // -------------------------------
+    // -----------------------------------------
 
     const conversationAnswer =
         searchConversation(text);
@@ -1128,9 +1448,9 @@ function brilliantAnswer(message) {
     }
 
 
-    // -------------------------------
+    // -----------------------------------------
     // KNOWLEDGE
-    // -------------------------------
+    // -----------------------------------------
 
     const knowledgeAnswer =
         searchKnowledge(text);
@@ -1143,45 +1463,36 @@ function brilliantAnswer(message) {
     }
 
 
-    // -------------------------------
-    // CONTEXTUAL QUESTIONS
-    // -------------------------------
+    // -----------------------------------------
+    // FOLLOW-UP BASED ON LAST TOPIC
+    // -----------------------------------------
 
     if (
-        hasAny(text, [
-            "tell me more",
-            "explain more",
-            "more about it",
-            "more about that",
-            "go deeper"
-        ])
+        text.includes("what about it") ||
+        text.includes("and it") ||
+        text.includes("what about that")
     ) {
 
         if (lastTopic) {
 
             return (
-                "Sure! 🧠 We were talking about " +
+                "You're referring to " +
                 formatTopic(lastTopic) +
-                ". Ask me a specific part and I'll explain it further."
+                ". Ask me what you'd like to know about it."
             );
 
         }
 
-        return (
-            "Sure! Tell me which topic you'd like me to explain more."
-        );
-
     }
 
 
-    // -------------------------------
+    // -----------------------------------------
     // UNKNOWN
-    // -------------------------------
+    // -----------------------------------------
 
     return (
-        "I don't have a confident answer for that yet. 🤔\n\n" +
-        "Try asking in a slightly different way. " +
-        "My knowledge base is being expanded toward 1000+ questions."
+        "Hmm 🤔 I don't have a confident answer for that yet.\n\n" +
+        "Try asking it another way, or give me a little more context."
     );
 
 }
@@ -1195,30 +1506,15 @@ function formatTopic(topic) {
 
     return topic
         .replace(/_/g, " ")
-        .replace(/\b\w/g, letter =>
-            letter.toUpperCase()
-        );
+        .replace(/\b\w/g, function (letter) {
+            return letter.toUpperCase();
+        });
 
 }
 
 
 // ======================================================
-// RANDOM
-// ======================================================
-
-function randomAnswer(answers) {
-
-    return answers[
-        Math.floor(
-            Math.random() * answers.length
-        )
-    ];
-
-}
-
-
-// ======================================================
-// USER MESSAGE
+// CHAT DISPLAY
 // ======================================================
 
 function addUserMessage(text) {
@@ -1243,10 +1539,6 @@ function addUserMessage(text) {
 
 }
 
-
-// ======================================================
-// AI MESSAGE
-// ======================================================
 
 function addAIMessage(text) {
 
@@ -1276,7 +1568,19 @@ function addAIMessage(text) {
 
 
 // ======================================================
-// TEXT TO SPEECH
+// SCROLL
+// ======================================================
+
+function scrollChat() {
+
+    chatBox.scrollTop =
+        chatBox.scrollHeight;
+
+}
+
+
+// ======================================================
+// SPEECH
 // ======================================================
 
 function speak(text) {
@@ -1306,7 +1610,7 @@ function speak(text) {
 
 
 // ======================================================
-// VOICE INPUT
+// VOICE RECOGNITION
 // ======================================================
 
 let recognition = null;
@@ -1380,7 +1684,11 @@ if (recognition) {
 
     micButton.addEventListener(
         "click",
-        () => recognition.start()
+        function () {
+
+            recognition.start();
+
+        }
     );
 
 }
@@ -1389,7 +1697,7 @@ else {
 
     micButton.addEventListener(
         "click",
-        () => {
+        function () {
 
             alert(
                 "Voice recognition is not supported " +
@@ -1398,18 +1706,6 @@ else {
 
         }
     );
-
-}
-
-
-// ======================================================
-// SCROLL
-// ======================================================
-
-function scrollChat() {
-
-    chatBox.scrollTop =
-        chatBox.scrollHeight;
 
 }
 
