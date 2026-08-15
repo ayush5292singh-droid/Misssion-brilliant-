@@ -1,213 +1,167 @@
-// ======================================================
-// PROJECT BRILLIANT
-// FRESH STABLE SCRIPT.JS
-// ======================================================
+/* =========================================================
+   PROJECT BRILLIANT
+   COMPLETE SCRIPT.JS
+   PARTS 1–14
+   ========================================================= */
 
 
-// ======================================================
-// 1. GET HTML ELEMENTS
-// ======================================================
+/* =========================================================
+   1. ELEMENTS
+   ========================================================= */
 
 const input = document.getElementById("userInput");
 const sendButton = document.getElementById("sendButton");
 const chatBox = document.getElementById("chatBox");
 
-const questionMode = document.getElementById("questionMode");
-const repeatMode = document.getElementById("repeatMode");
+const questionModeButton = document.getElementById("questionMode");
+const repeatModeButton = document.getElementById("repeatMode");
 
 const micButton = document.getElementById("micButton");
-const statusText = document.getElementById("status");
+const status = document.getElementById("status");
 
 
-// ======================================================
-// 2. MAIN VARIABLES
-// ======================================================
+/* =========================================================
+   2. STATE
+   ========================================================= */
 
-let currentMode = "question";
-
+let mode = "question";
 let lastTopic = "";
+let lastQuestion = "";
 
-let conversationHistory = [];
-
-
-// ======================================================
-// 3. STATUS
-// ======================================================
-
-function setStatus(message) {
-
-    if (statusText) {
-        statusText.textContent = message;
-    }
-
-}
+let history = [];
 
 
-// ======================================================
-// 4. TEXT CLEANING
-// ======================================================
+/* =========================================================
+   3. BASIC UTILITIES
+   ========================================================= */
 
-function cleanText(text) {
-
-    return text
+function clean(text) {
+    return String(text)
         .toLowerCase()
-        .replace(/[?!.,;:'"()]/g, " ")
+        .replace(/[?!.,;:'"()[\]{}]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
-
 }
 
 
-// ======================================================
-// 5. HTML SECURITY
-// ======================================================
+function randomItem(array) {
+    return array[Math.floor(Math.random() * array.length)];
+}
+
 
 function escapeHTML(text) {
-
     const div = document.createElement("div");
-
     div.textContent = text;
-
     return div.innerHTML;
-
 }
 
 
-// ======================================================
-// 6. RANDOM ANSWER
-// ======================================================
-
-function randomAnswer(array) {
-
-    return array[
-        Math.floor(Math.random() * array.length)
-    ];
-
+function setStatus(text) {
+    if (status) {
+        status.textContent = text;
+    }
 }
 
-
-// ======================================================
-// 7. SCROLL CHAT
-// ======================================================
 
 function scrollChat() {
-
     if (chatBox) {
-
-        chatBox.scrollTop =
-            chatBox.scrollHeight;
-
+        chatBox.scrollTop = chatBox.scrollHeight;
     }
-
 }
 
 
-// ======================================================
-// 8. ADD USER MESSAGE
-// ======================================================
+/* =========================================================
+   4. CHAT DISPLAY
+   ========================================================= */
 
 function addUserMessage(text) {
 
     if (!chatBox) return;
 
-    const message =
-        document.createElement("div");
+    const div = document.createElement("div");
 
-    message.className =
-        "message user-message";
+    div.className = "message user-message";
 
-    message.innerHTML =
-        `<div class="bubble">
-            ${escapeHTML(text)}
-        </div>`;
+    div.innerHTML =
+        `<div class="bubble">${escapeHTML(text)}</div>`;
 
-    chatBox.appendChild(message);
+    chatBox.appendChild(div);
 
     scrollChat();
-
 }
 
-
-// ======================================================
-// 9. ADD AI MESSAGE
-// ======================================================
 
 function addAIMessage(text) {
 
     if (!chatBox) return;
 
-    const message =
-        document.createElement("div");
+    const div = document.createElement("div");
 
-    message.className =
-        "message ai-message";
+    div.className = "message ai-message";
 
-    message.innerHTML =
+    div.innerHTML =
         `<div class="avatar"></div>
-         <div class="bubble">
-            ${escapeHTML(text).replace(/\n/g, "<br>")}
-         </div>`;
+         <div class="bubble">${escapeHTML(text).replace(/\n/g, "<br>")}</div>`;
 
-    chatBox.appendChild(message);
+    chatBox.appendChild(div);
 
     scrollChat();
-
 }
 
 
-// ======================================================
-// 10. QUESTION MODE
-// ======================================================
+/* =========================================================
+   5. MODES
+   ========================================================= */
 
-if (questionMode) {
+function setMode(newMode) {
 
-    questionMode.addEventListener("click", function () {
+    mode = newMode;
 
-        currentMode = "question";
+    if (questionModeButton) {
+        questionModeButton.classList.toggle(
+            "active",
+            mode === "question"
+        );
+    }
 
-        questionMode.classList.add("active");
+    if (repeatModeButton) {
+        repeatModeButton.classList.toggle(
+            "active",
+            mode === "repeat"
+        );
+    }
 
-        if (repeatMode) {
-            repeatMode.classList.remove("active");
-        }
-
-        setStatus("Question Mode");
-
-    });
-
+    setStatus(
+        mode === "question"
+            ? "Question Mode"
+            : "Repeat Mode"
+    );
 }
 
 
-// ======================================================
-// 11. REPEAT MODE
-// ======================================================
-
-if (repeatMode) {
-
-    repeatMode.addEventListener("click", function () {
-
-        currentMode = "repeat";
-
-        repeatMode.classList.add("active");
-
-        if (questionMode) {
-            questionMode.classList.remove("active");
-        }
-
-        setStatus("Repeat Mode");
-
-    });
-
+if (questionModeButton) {
+    questionModeButton.addEventListener(
+        "click",
+        () => setMode("question")
+    );
 }
 
 
-// ======================================================
-// 12. KNOWLEDGE DATABASE
-// ======================================================
+if (repeatModeButton) {
+    repeatModeButton.addEventListener(
+        "click",
+        () => setMode("repeat")
+    );
+}
+
+
+/* =========================================================
+   6. PROJECT BRILLIANT KNOWLEDGE
+   ========================================================= */
 
 const knowledge = [
 
-    // ---------------- SCIENCE ----------------
+    /* ---------- SCIENCE ---------- */
 
     {
         topic: "gravity",
@@ -215,10 +169,11 @@ const knowledge = [
             "gravity",
             "what is gravity",
             "gravitational force",
-            "explain gravity"
+            "explain gravity",
+            "force of gravity"
         ],
         answer:
-            "Gravity is a force of attraction between objects with mass. Earth's gravity pulls objects toward its surface."
+            "Gravity is the attractive force between objects that have mass. Earth's gravity pulls objects toward the ground."
     },
 
     {
@@ -226,7 +181,8 @@ const knowledge = [
         words: [
             "force",
             "what is force",
-            "explain force"
+            "explain force",
+            "types of force"
         ],
         answer:
             "A force is a push or pull that can change an object's motion, direction or shape."
@@ -240,7 +196,7 @@ const knowledge = [
             "explain energy"
         ],
         answer:
-            "Energy is the ability to do work or cause change. It exists in forms such as kinetic, potential, thermal and chemical energy."
+            "Energy is the ability to do work or cause change. Common forms include kinetic, potential, thermal and chemical energy."
     },
 
     {
@@ -251,7 +207,7 @@ const knowledge = [
             "explain motion"
         ],
         answer:
-            "Motion is a change in an object's position with respect to a reference point over time."
+            "Motion is a change in an object's position relative to a reference point over time."
     },
 
     {
@@ -259,18 +215,17 @@ const knowledge = [
         words: [
             "speed",
             "what is speed",
-            "explain speed"
+            "formula of speed"
         ],
         answer:
-            "Speed tells us how fast an object moves. Speed equals distance divided by time."
+            "Speed tells us how fast something moves. Speed = distance ÷ time."
     },
 
     {
         topic: "velocity",
         words: [
             "velocity",
-            "what is velocity",
-            "explain velocity"
+            "what is velocity"
         ],
         answer:
             "Velocity is speed in a particular direction."
@@ -280,8 +235,7 @@ const knowledge = [
         topic: "acceleration",
         words: [
             "acceleration",
-            "what is acceleration",
-            "explain acceleration"
+            "what is acceleration"
         ],
         answer:
             "Acceleration is the rate at which velocity changes with time."
@@ -302,22 +256,40 @@ const knowledge = [
         topic: "pressure",
         words: [
             "pressure",
-            "what is pressure",
-            "explain pressure"
+            "what is pressure"
         ],
         answer:
-            "Pressure is the amount of force acting on a unit area."
+            "Pressure is force acting per unit area."
     },
 
     {
         topic: "density",
         words: [
             "density",
-            "what is density",
-            "explain density"
+            "what is density"
         ],
         answer:
-            "Density describes how much mass is contained in a given volume."
+            "Density describes how much mass is contained in a certain volume."
+    },
+
+    {
+        topic: "heat",
+        words: [
+            "heat",
+            "what is heat"
+        ],
+        answer:
+            "Heat is energy transferred from a hotter object or region to a colder one."
+    },
+
+    {
+        topic: "temperature",
+        words: [
+            "temperature",
+            "what is temperature"
+        ],
+        answer:
+            "Temperature is a measure related to the average kinetic energy of particles in a substance."
     },
 
     {
@@ -335,37 +307,14 @@ const knowledge = [
         topic: "sound",
         words: [
             "sound",
-            "what is sound",
-            "explain sound"
+            "what is sound"
         ],
         answer:
             "Sound is produced by vibrations and travels through a medium as a mechanical wave."
     },
 
-    {
-        topic: "heat",
-        words: [
-            "heat",
-            "what is heat",
-            "explain heat"
-        ],
-        answer:
-            "Heat is energy transferred from a hotter object or region to a colder one."
-    },
 
-    {
-        topic: "temperature",
-        words: [
-            "temperature",
-            "what is temperature",
-            "explain temperature"
-        ],
-        answer:
-            "Temperature tells us how hot or cold something is and is related to the average kinetic energy of its particles."
-    },
-
-
-    // ---------------- SPACE ----------------
+    /* ---------- SPACE ---------- */
 
     {
         topic: "solar system",
@@ -382,19 +331,17 @@ const knowledge = [
         topic: "sun",
         words: [
             "sun",
-            "what is the sun",
-            "the sun"
+            "what is the sun"
         ],
         answer:
-            "The Sun is a star at the center of our Solar System. It provides most of Earth's energy."
+            "The Sun is a star at the center of our Solar System and provides most of Earth's energy."
     },
 
     {
         topic: "moon",
         words: [
             "moon",
-            "what is the moon",
-            "earth moon"
+            "what is the moon"
         ],
         answer:
             "The Moon is Earth's natural satellite and orbits our planet."
@@ -417,7 +364,7 @@ const knowledge = [
             "planet venus"
         ],
         answer:
-            "Venus is the second planet from the Sun and has a very thick atmosphere dominated by carbon dioxide."
+            "Venus is the second planet from the Sun and has a very thick atmosphere."
     },
 
     {
@@ -427,7 +374,7 @@ const knowledge = [
             "planet earth"
         ],
         answer:
-            "Earth is the third planet from the Sun and is currently the only known planet to support life."
+            "Earth is the third planet from the Sun and the only world currently known to support life."
     },
 
     {
@@ -444,11 +391,11 @@ const knowledge = [
         topic: "jupiter",
         words: [
             "jupiter",
-            "largest planet",
-            "biggest planet"
+            "biggest planet",
+            "largest planet"
         ],
         answer:
-            "Jupiter is the largest planet in our Solar System and is a gas giant."
+            "Jupiter is the largest planet in our Solar System."
     },
 
     {
@@ -465,7 +412,8 @@ const knowledge = [
         topic: "black hole",
         words: [
             "black hole",
-            "black holes"
+            "black holes",
+            "what is a black hole"
         ],
         answer:
             "A black hole is a region of space where gravity is extremely strong. Beyond its event horizon, light cannot escape."
@@ -488,11 +436,11 @@ const knowledge = [
             "milky way galaxy"
         ],
         answer:
-            "The Milky Way is the galaxy that contains our Solar System."
+            "The Milky Way is the galaxy containing our Solar System."
     },
 
 
-    // ---------------- BIOLOGY ----------------
+    /* ---------- BIOLOGY ---------- */
 
     {
         topic: "cell",
@@ -523,7 +471,7 @@ const knowledge = [
             "what is a gene"
         ],
         answer:
-            "A gene is a section of DNA containing information that contributes to a biological trait or function."
+            "A gene is a section of DNA containing biological information."
     },
 
     {
@@ -534,7 +482,7 @@ const knowledge = [
             "explain photosynthesis"
         ],
         answer:
-            "Photosynthesis is the process by which green plants use light energy, water and carbon dioxide to produce food and release oxygen."
+            "Photosynthesis is the process in which green plants use light energy, water and carbon dioxide to make food and release oxygen."
     },
 
     {
@@ -588,7 +536,7 @@ const knowledge = [
     },
 
 
-    // ---------------- CHEMISTRY ----------------
+    /* ---------- CHEMISTRY ---------- */
 
     {
         topic: "atom",
@@ -672,7 +620,7 @@ const knowledge = [
     },
 
 
-    // ---------------- MATHEMATICS ----------------
+    /* ---------- MATHS ---------- */
 
     {
         topic: "pi",
@@ -722,7 +670,7 @@ const knowledge = [
             "what is algebra"
         ],
         answer:
-            "Algebra uses variables, numbers and mathematical operations to represent relationships and solve problems."
+            "Algebra uses numbers, variables and mathematical operations to represent relationships and solve problems."
     },
 
     {
@@ -747,7 +695,7 @@ const knowledge = [
     },
 
 
-    // ---------------- TECHNOLOGY ----------------
+    /* ---------- TECHNOLOGY ---------- */
 
     {
         topic: "ai",
@@ -822,7 +770,7 @@ const knowledge = [
     },
 
 
-    // ---------------- GENERAL KNOWLEDGE ----------------
+    /* ---------- GENERAL ---------- */
 
     {
         topic: "india",
@@ -831,7 +779,7 @@ const knowledge = [
             "what is india"
         ],
         answer:
-            "India is a country in South Asia with a rich history, diverse cultures and many languages."
+            "India is a country in South Asia with a rich history and great cultural and geographical diversity."
     },
 
     {
@@ -883,27 +831,20 @@ const knowledge = [
             "blue sky"
         ],
         answer:
-            "The sky usually appears blue because Earth's atmosphere scatters shorter blue wavelengths of sunlight more strongly than many other visible wavelengths."
+            "The sky usually appears blue because Earth's atmosphere scatters shorter blue wavelengths of sunlight more strongly."
     }
 
 ];
 
 
-// ======================================================
-// 13. HUMAN CONVERSATION
-// ======================================================
+/* =========================================================
+   7. HUMAN INTERACTION
+   ========================================================= */
 
-const conversationPatterns = [
+const conversations = [
 
     {
-        words: [
-            "hello",
-            "hi",
-            "hey",
-            "hii",
-            "hiii"
-        ],
-
+        words: ["hi", "hello", "hey", "hii", "hiii"],
         answers: [
             "Hey! What's on your mind?",
             "Hello! What would you like to talk about?",
@@ -911,174 +852,96 @@ const conversationPatterns = [
         ]
     },
 
-
     {
-        words: [
-            "how are you",
-            "how r u",
-            "how are u"
-        ],
-
+        words: ["how are you", "how r u", "how are u"],
         answers: [
-            "I'm doing great! What would you like to talk about?",
-            "I'm doing well and ready to help!",
-            "I'm ready for our next conversation."
+            "I'm doing great and ready to help!",
+            "I'm doing well. What's happening with you?"
         ]
     },
 
-
     {
-        words: [
-            "i am bored",
-            "im bored",
-            "bored"
-        ],
-
+        words: ["i am bored", "im bored", "bored"],
         answers: [
             "Let's fix that! Want a riddle, quiz, fact or challenge?",
-            "Boredom detected! Pick a topic and I'll make it interesting."
+            "Boredom detected. Pick a topic and let's make it interesting."
         ]
     },
 
-
     {
-        words: [
-            "i am happy",
-            "im happy",
-            "feeling happy"
-        ],
-
+        words: ["i am happy", "im happy", "feeling happy"],
         answers: [
             "That's great! What's making you happy?",
             "Awesome! Tell me about it."
         ]
     },
 
-
     {
-        words: [
-            "i am excited",
-            "im excited",
-            "so excited"
-        ],
-
+        words: ["i am excited", "im excited", "so excited"],
         answers: [
             "Awesome! What are you excited about?",
             "Nice! Tell me what's happening."
         ]
     },
 
-
     {
-        words: [
-            "i am confused",
-            "im confused",
-            "i dont understand",
-            "i don't understand"
-        ],
-
+        words: ["i am confused", "im confused", "i dont understand", "i don't understand"],
         answers: [
             "No problem. Tell me which part is confusing.",
-            "That's okay. Let's break it down step by step.",
-            "Give me the question and I'll explain it simply."
+            "That's okay. Let's break it down step by step."
         ]
     },
 
-
     {
-        words: [
-            "i am tired",
-            "im tired",
-            "feeling tired"
-        ],
-
+        words: ["i am tired", "im tired", "feeling tired"],
         answers: [
-            "Sounds like you've had a long day. Want to chat?",
-            "Sounds tiring. Tell me about your day."
+            "Sounds like you've had a long day.",
+            "Sounds tiring. Want to chat?"
         ]
     },
 
-
     {
-        words: [
-            "help me study",
-            "i need to study",
-            "lets study",
-            "let's study"
-        ],
-
+        words: ["help me study", "i need to study", "lets study", "let's study"],
         answers: [
             "Study mode activated! Tell me the subject.",
             "Absolutely. Give me the topic and we'll work through it."
         ]
     },
 
-
     {
-        words: [
-            "motivate me",
-            "i need motivation",
-            "give me motivation"
-        ],
-
+        words: ["motivate me", "i need motivation", "give me motivation"],
         answers: [
             "Focus on progress, not perfection. Start with one small step.",
-            "You don't have to finish everything at once. Just start with the next question."
+            "You don't have to finish everything at once. Just start."
         ]
     },
 
-
     {
-        words: [
-            "tell me a joke",
-            "make me laugh",
-            "joke please"
-        ],
-
+        words: ["tell me a joke", "make me laugh", "joke please"],
         answers: [
             "Why was the maths book sad? It had too many problems.",
             "Why did the computer go to the doctor? Because it had a virus!"
         ]
     },
 
-
     {
-        words: [
-            "tell me a fact",
-            "give me a fact",
-            "random fact",
-            "fun fact"
-        ],
-
+        words: ["tell me a fact", "give me a fact", "random fact", "fun fact"],
         answers: [
             "Fun fact: a day on Venus is longer than its year.",
-            "Fun fact: octopuses have three hearts.",
-            "Fun fact: Earth's atmosphere protects life from much of the Sun's harmful radiation."
+            "Fun fact: octopuses have three hearts."
         ]
     },
 
-
     {
-        words: [
-            "quiz me",
-            "give me a quiz",
-            "test me"
-        ],
-
+        words: ["quiz me", "give me a quiz", "test me"],
         answers: [
-            "Let's test your brain! Choose a topic: maths, science, space or general knowledge.",
-            "Ready! Pick a subject for your quiz."
+            "Let's test your brain! Pick maths, science, space or general knowledge.",
+            "Ready! Choose a subject."
         ]
     },
 
-
     {
-        words: [
-            "thank you",
-            "thanks",
-            "thank u"
-        ],
-
+        words: ["thank you", "thanks", "thank u"],
         answers: [
             "You're welcome!",
             "Anytime!",
@@ -1086,355 +949,211 @@ const conversationPatterns = [
         ]
     },
 
-
     {
-        words: [
-            "you are smart",
-            "you are amazing",
-            "good job",
-            "nice job"
-        ],
-
+        words: ["you are smart", "you are amazing", "good job", "nice job"],
         answers: [
             "Thanks! Let's keep building Project Brilliant.",
             "I appreciate that!"
         ]
     },
 
-
     {
-        words: [
-            "okay",
-            "ok",
-            "alright",
-            "got it"
-        ],
-
-        answers: [
-            "Great!",
-            "Perfect!",
-            "Awesome. What's next?"
-        ]
-    },
-
-
-    {
-        words: [
-            "talk to me",
-            "lets talk",
-            "let's talk",
-            "can we talk"
-        ],
-
-        answers: [
-            "Absolutely. What's on your mind?",
-            "Sure! Pick any topic.",
-            "Of course. Let's talk!"
-        ]
-    },
-
-
-    {
-        words: [
-            "bye",
-            "goodbye",
-            "see you"
-        ],
-
+        words: ["bye", "goodbye", "see you"],
         answers: [
             "Bye! Come back whenever you want to talk.",
-            "See you later!",
-            "Take care!"
+            "See you later!"
         ]
     }
 
 ];
 
 
-// ======================================================
-// 14. FIND HUMAN RESPONSE
-// ======================================================
+/* =========================================================
+   8. CONVERSATION MATCHING
+   ========================================================= */
 
 function findConversation(text) {
 
-    const clean =
-        cleanText(text);
+    const value = clean(text);
 
-    let best = null;
+    for (const item of conversations) {
 
-    let bestScore = 0;
+        for (const phrase of item.words) {
 
-
-    for (const pattern of conversationPatterns) {
-
-        for (const phrase of pattern.words) {
-
-            const p =
-                cleanText(phrase);
-
-
-            if (clean === p) {
-
-                return randomAnswer(
-                    pattern.answers
-                );
-
-            }
-
+            const p = clean(phrase);
 
             if (
-                clean.includes(p) ||
-                p.includes(clean)
+                value === p ||
+                value.includes(p)
             ) {
-
-                if (p.length > bestScore) {
-
-                    bestScore = p.length;
-
-                    best = pattern;
-
-                }
-
+                return randomItem(item.answers);
             }
-
         }
-
     }
-
-
-    if (best) {
-
-        return randomAnswer(
-            best.answers
-        );
-
-    }
-
 
     return null;
-
 }
 
 
-// ======================================================
-// 15. SMART KNOWLEDGE SEARCH
-// ======================================================
+/* =========================================================
+   9. KNOWLEDGE MATCHING
+   ========================================================= */
 
 function findKnowledge(text) {
 
-    const clean =
-        cleanText(text);
+    const value = clean(text);
 
     let best = null;
-
     let bestScore = 0;
-
 
     for (const item of knowledge) {
 
         for (const keyword of item.words) {
 
-            const key =
-                cleanText(keyword);
-
+            const key = clean(keyword);
 
             let score = 0;
 
-
-            if (clean === key) {
-
+            if (value === key) {
                 score = 100;
-
             }
 
-            else if (clean.includes(key)) {
-
+            else if (value.includes(key)) {
                 score = 90;
-
             }
 
-            else if (key.includes(clean)) {
-
-                score = 75;
-
+            else if (key.includes(value)) {
+                score = 70;
             }
 
             else {
 
-                const questionWords =
-                    clean.split(" ");
-
-                const keywordWords =
-                    key.split(" ");
-
+                const words = value.split(" ");
+                const keyWords = key.split(" ");
 
                 let matches = 0;
 
-
-                for (const word of questionWords) {
+                for (const word of words) {
 
                     if (
                         word.length > 2 &&
-                        keywordWords.includes(word)
+                        keyWords.includes(word)
                     ) {
-
                         matches++;
-
                     }
-
                 }
-
 
                 if (matches > 0) {
 
                     score =
                         (matches /
                         Math.max(
-                            questionWords.length,
-                            keywordWords.length
+                            words.length,
+                            keyWords.length
                         )) * 100;
-
                 }
-
             }
-
 
             if (score > bestScore) {
 
                 bestScore = score;
-
                 best = item;
-
             }
-
         }
-
     }
-
 
     if (
         best &&
         bestScore >= 40
     ) {
 
-        lastTopic =
-            best.topic;
+        lastTopic = best.topic;
 
         return best.answer;
-
     }
 
-
     return null;
-
 }
 
 
-// ======================================================
-// 16. FOLLOW-UP ANSWERS
-// ======================================================
+/* =========================================================
+   10. FOLLOW-UP SYSTEM
+   ========================================================= */
 
-function contextAnswer(text) {
+function followUp(text) {
 
-    const clean =
-        cleanText(text);
+    if (!lastTopic) return null;
 
+    const value = clean(text);
 
-    if (!lastTopic) {
-        return null;
-    }
-
-
-    // WHY
 
     if (
-        clean === "why" ||
-        clean === "but why"
+        value === "why" ||
+        value === "but why"
     ) {
 
         const answers = {
 
             gravity:
-                "Because objects with mass attract each other through gravity. Earth's large mass produces a noticeable gravitational pull.",
+                "Because objects with mass attract each other through gravity.",
 
             photosynthesis:
-                "It is important because plants use it to make food and it supports much of the food chain.",
-
-            light:
-                "Light carries energy through electromagnetic radiation and allows us to see.",
-
-            sound:
-                "Sound is produced by vibrations that travel through a medium.",
+                "Because photosynthesis allows plants to produce food using light energy and supports much of the food chain.",
 
             friction:
-                "Friction occurs when surfaces resist relative motion between them."
+                "Because surfaces resist relative motion when they interact.",
+
+            sound:
+                "Because sound is created by vibrations that travel through a medium."
 
         };
 
-
         if (answers[lastTopic]) {
-
             return answers[lastTopic];
-
         }
-
     }
 
 
-    // HOW
-
     if (
-        clean === "how" ||
-        clean === "how does it work" ||
-        clean === "how does that work"
+        value === "how" ||
+        value === "how does it work" ||
+        value === "how does that work"
     ) {
 
         const answers = {
 
             gravity:
-                "Gravity is the attractive interaction between masses. Near Earth, it causes objects to accelerate toward the ground.",
+                "Gravity is an attractive interaction between masses. Near Earth, it causes objects to accelerate toward the ground.",
 
             photosynthesis:
-                "Plants use light energy to help convert water and carbon dioxide into sugars, while oxygen is released.",
+                "Plants use light energy to help convert water and carbon dioxide into sugars while releasing oxygen.",
 
-            reflection:
-                "Light reaches a surface and bounces back according to the law of reflection.",
-
-            refraction:
-                "Light changes direction when it enters another medium because its speed changes."
+            rainbow:
+                "Light enters water droplets, bends, reflects inside them and separates into different wavelengths."
 
         };
 
-
         if (answers[lastTopic]) {
-
             return answers[lastTopic];
-
         }
-
     }
 
 
-    // MORE
-
     if (
-        clean.includes("tell me more") ||
-        clean.includes("explain more") ||
-        clean === "more"
+        value === "more" ||
+        value.includes("tell me more") ||
+        value.includes("explain more")
     ) {
 
-        return "Sure! We're talking about " +
+        return "Sure. We're still talking about " +
             lastTopic +
-            ". Ask me a specific question about it.";
-
+            ". Ask me what you want to know next.";
     }
 
 
-    // EXAMPLE
-
     if (
-        clean.includes("give me an example") ||
-        clean === "example"
+        value === "example" ||
+        value.includes("give me an example")
     ) {
 
         const examples = {
@@ -1446,168 +1165,139 @@ function contextAnswer(text) {
                 "For example, kicking a football applies a force that changes its motion.",
 
             friction:
-                "For example, friction between your shoes and the ground helps you avoid slipping.",
+                "For example, friction between your shoes and the ground helps prevent slipping.",
 
             photosynthesis:
-                "For example, a green plant uses sunlight to help produce sugars from carbon dioxide and water."
+                "For example, a green plant uses sunlight to help make food."
 
         };
 
-
         if (examples[lastTopic]) {
-
             return examples[lastTopic];
-
         }
-
     }
 
-
     return null;
-
 }
 
 
-// ======================================================
-// 17. MAIN BRILLIANT AI
-// ======================================================
+/* =========================================================
+   11. MAIN AI BRAIN
+   ========================================================= */
 
-function brilliantAnswer(message) {
+function brilliantAnswer(text) {
 
-    const text =
-        cleanText(message);
+    const value = clean(text);
 
 
-    // NAME
+    /* NAME */
 
     if (
-        text.includes("your name") ||
-        text.includes("who are you") ||
-        text.includes("what are you called")
+        value.includes("your name") ||
+        value.includes("who are you")
     ) {
 
         return "I'm Brilliant, the AI inside Project Brilliant.";
-
     }
 
 
-    // PROJECT
+    /* PROJECT */
 
     if (
-        text.includes("project brilliant")
+        value.includes("project brilliant")
     ) {
 
-        return "Project Brilliant is an interactive AI project designed to answer questions, have conversations, repeat messages and become smarter as we build it.";
-
+        return "Project Brilliant is an interactive AI project designed to answer questions, chat naturally, repeat messages and become smarter as we build it.";
     }
 
 
-    // CAPABILITIES
+    /* CAPABILITIES */
 
     if (
-        text.includes("what can you do") ||
-        text.includes("how can you help") ||
-        text.includes("your features")
+        value.includes("what can you do") ||
+        value.includes("what are your features")
     ) {
 
-        return "I can answer questions, chat with you, remember the current topic, handle follow-up questions, repeat messages and use voice features when your browser supports them.";
-
+        return "I can answer questions, have conversations, remember the current topic, handle follow-up questions, repeat messages and use voice features when supported by your browser.";
     }
 
 
-    // FOLLOW-UP FIRST
+    /* FOLLOW-UP */
 
-    const followUp =
-        contextAnswer(text);
+    const follow =
+        followUp(text);
 
-    if (followUp) {
-
-        return followUp;
-
+    if (follow) {
+        return follow;
     }
 
 
-    // HUMAN CONVERSATION
+    /* HUMAN CONVERSATION */
 
-    const conversation =
+    const human =
         findConversation(text);
 
-    if (conversation) {
-
-        return conversation;
-
+    if (human) {
+        return human;
     }
 
 
-    // KNOWLEDGE
+    /* KNOWLEDGE */
 
-    const knowledgeAnswer =
+    const answer =
         findKnowledge(text);
 
-    if (knowledgeAnswer) {
-
-        return knowledgeAnswer;
-
+    if (answer) {
+        return answer;
     }
 
 
-    // UNKNOWN
+    /* UNKNOWN */
 
-    return "I'm not sure about that yet. Try asking it another way, or give me a little more context.";
-
+    return "I don't know that one yet. Try asking it another way or give me a little more detail.";
 }
 
 
-// ======================================================
-// 18. TEXT TO SPEECH
-// ======================================================
+/* =========================================================
+   12. TEXT TO SPEECH
+   ========================================================= */
 
 function speak(text) {
 
     if (
-        !("speechSynthesis" in window)
+        !window.speechSynthesis
     ) {
-
         return;
-
     }
 
-
     window.speechSynthesis.cancel();
-
 
     const speech =
         new SpeechSynthesisUtterance(text);
 
-
     speech.lang = "en-IN";
-
     speech.rate = 1;
-
     speech.pitch = 1;
-
 
     window.speechSynthesis.speak(
         speech
     );
-
 }
 
 
-// ======================================================
-// 19. SEND MESSAGE
-// ======================================================
+/* =========================================================
+   13. SEND
+   ========================================================= */
 
 function sendMessage() {
 
     if (!input) {
 
         console.error(
-            "Project Brilliant: userInput not found."
+            "Project Brilliant: userInput element was not found."
         );
 
         return;
-
     }
 
 
@@ -1616,88 +1306,67 @@ function sendMessage() {
 
 
     if (!text) {
-
         return;
-
     }
 
 
     addUserMessage(text);
 
-
     input.value = "";
 
+    lastQuestion = text;
 
-    conversationHistory.push({
-        user: text
+
+    history.push({
+        type: "user",
+        text: text
     });
 
 
-    if (
-        conversationHistory.length > 20
-    ) {
+    let answer;
 
-        conversationHistory.shift();
+
+    /* REPEAT MODE */
+
+    if (mode === "repeat") {
+
+        answer = text;
 
     }
 
 
+    /* QUESTION MODE */
+
+    else {
+
+        answer =
+            brilliantAnswer(text);
+
+    }
+
+
+    history.push({
+        type: "ai",
+        text: answer
+    });
+
+
+    addAIMessage(answer);
+
+    speak(answer);
+
+
     setStatus(
-        "Brilliant is thinking..."
+        mode === "question"
+            ? "Question Mode"
+            : "Repeat Mode"
     );
-
-
-    setTimeout(function () {
-
-        let answer;
-
-
-        // REPEAT MODE
-
-        if (
-            currentMode === "repeat"
-        ) {
-
-            answer = text;
-
-        }
-
-        // QUESTION MODE
-
-        else {
-
-            answer =
-                brilliantAnswer(text);
-
-        }
-
-
-        addAIMessage(answer);
-
-
-        conversationHistory.push({
-            ai: answer
-        });
-
-
-        setStatus(
-            currentMode === "repeat"
-                ? "Repeat Mode"
-                : "Question Mode"
-        );
-
-
-        speak(answer);
-
-
-    }, 250);
-
 }
 
 
-// ======================================================
-// 20. SEND BUTTON
-// ======================================================
+/* =========================================================
+   14. BUTTON
+   ========================================================= */
 
 if (sendButton) {
 
@@ -1705,19 +1374,18 @@ if (sendButton) {
         "click",
         sendMessage
     );
-
 }
 
 
-// ======================================================
-// 21. ENTER KEY
-// ======================================================
+/* =========================================================
+   15. ENTER KEY
+   ========================================================= */
 
 if (input) {
 
     input.addEventListener(
         "keydown",
-        function (event) {
+        function(event) {
 
             if (
                 event.key === "Enter"
@@ -1726,18 +1394,16 @@ if (input) {
                 event.preventDefault();
 
                 sendMessage();
-
             }
 
         }
     );
-
 }
 
 
-// ======================================================
-// 22. VOICE INPUT
-// ======================================================
+/* =========================================================
+   16. VOICE INPUT
+   ========================================================= */
 
 let recognition = null;
 
@@ -1757,7 +1423,6 @@ else if (
 
     recognition =
         new webkitSpeechRecognition();
-
 }
 
 
@@ -1766,76 +1431,64 @@ if (
     micButton
 ) {
 
-    recognition.lang =
-        "en-IN";
+    recognition.lang = "en-IN";
 
-    recognition.continuous =
-        false;
+    recognition.continuous = false;
 
-    recognition.interimResults =
-        false;
+    recognition.interimResults = false;
 
 
     recognition.onstart =
-        function () {
+        function() {
 
             setStatus(
                 "Listening..."
             );
-
         };
 
 
     recognition.onresult =
-        function (event) {
+        function(event) {
 
             if (!input) return;
 
-
             input.value =
-                event
-                    .results[0][0]
-                    .transcript;
-
+                event.results[0][0].transcript;
 
             setStatus(
-                "Voice captured — press send"
+                "Voice captured"
             );
-
         };
 
 
     recognition.onerror =
-        function () {
+        function() {
 
             setStatus(
-                "Voice input failed"
+                "Voice input unavailable"
             );
-
         };
 
 
     recognition.onend =
-        function () {
+        function() {
 
             if (
-                statusText &&
-                statusText.textContent ===
+                status &&
+                status.textContent ===
                 "Listening..."
             ) {
 
                 setStatus(
-                    "Brilliant is ready"
+                    "Question Mode"
                 );
-
             }
-
         };
 
 
     micButton.addEventListener(
         "click",
-        function () {
+        function() {
 
             try {
 
@@ -1843,38 +1496,25 @@ if (
 
             }
 
-            catch (error) {
+            catch(error) {
 
                 console.log(
-                    "Voice already active."
+                    "Voice recognition already running."
                 );
-
             }
 
         }
     );
-
 }
 
 
-// ======================================================
-// 23. STARTUP
-// ======================================================
+/* =========================================================
+   17. STARTUP
+   ========================================================= */
 
-if (questionMode) {
-
-    questionMode.classList.add(
-        "active"
-    );
-
-}
-
-
-setStatus(
-    "Question Mode"
-);
+setMode("question");
 
 
 console.log(
-    "Project Brilliant loaded successfully."
+    "PROJECT BRILLIANT — SCRIPT LOADED"
 );
